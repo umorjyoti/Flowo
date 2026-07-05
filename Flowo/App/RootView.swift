@@ -1,5 +1,13 @@
 import SwiftUI
 
+/// Cross-tab navigation requests (Home's jar/loan cards, widget deep links).
+@Observable
+final class AppNav {
+    static let shared = AppNav()
+    var tab: FlowoTab = .home
+    var showAddSpend = false
+}
+
 enum FlowoTab: CaseIterable {
     case home, jars, insights, profile
 
@@ -14,16 +22,16 @@ enum FlowoTab: CaseIterable {
 }
 
 struct RootView: View {
-    @State private var tab: FlowoTab = .home
-    @State private var showAddSpend = false
+    @State private var nav = AppNav.shared
 
     var body: some View {
+        @Bindable var nav = nav
         NavigationStack {
             ZStack(alignment: .bottom) {
                 Palette.bg.ignoresSafeArea()
 
                 Group {
-                    switch tab {
+                    switch nav.tab {
                     case .home: HomeView()
                     case .jars: JarsView()
                     case .insights: InsightsView()
@@ -32,19 +40,19 @@ struct RootView: View {
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                FlowoTabBar(tab: $tab) {
+                FlowoTabBar(tab: $nav.tab) {
                     Haptics.soft()
-                    showAddSpend = true
+                    nav.showAddSpend = true
                 }
             }
         }
-        .sheet(isPresented: $showAddSpend) {
+        .sheet(isPresented: $nav.showAddSpend) {
             AddSpendSheet()
         }
         .onOpenURL { url in
             // widgets deep-link: flowo://add
             if url.host == "add" || url.path.contains("add") {
-                showAddSpend = true
+                nav.showAddSpend = true
             }
         }
     }
