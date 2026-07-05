@@ -43,7 +43,7 @@ struct LoansView: View {
         .background(Palette.bg.ignoresSafeArea())
         .safeAreaInset(edge: .bottom) {
             if let loan = primaryLoan {
-                GradientCTA(title: "pay this month's EMI · \(Money.format(loan.emiAmount))", mint: true) {
+                GradientCTA(title: "pay this month's \(loan.kind.noun) · \(Money.format(loan.emiAmount))", mint: true) {
                     pay(loan)
                 }
                 .padding(.horizontal, 22)
@@ -61,7 +61,10 @@ struct LoansView: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("loans").nunito(26, .black).foregroundStyle(Palette.ink)
+                Text(loans.contains(where: \.isCard) && loans.contains(where: { !$0.isCard })
+                     ? "loans & cards"
+                     : loans.allSatisfy(\.isCard) && !loans.isEmpty ? "credit cards" : "loans")
+                    .nunito(26, .black).foregroundStyle(Palette.ink)
                 if !loans.isEmpty {
                     Text("\(Money.format(totalRemaining)) to go — closer every month")
                         .nunito(13.5, .semibold).foregroundStyle(Palette.inkSoft)
@@ -162,12 +165,16 @@ private struct LoanCard: View {
 
     private var hero: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("\(loan.emoji) \(loan.name) · debt-free in")
-                .nunito(13, .bold).foregroundStyle(.white.opacity(0.8))
+            HStack(spacing: 6) {
+                Image(systemName: loan.kind.icon).font(.system(size: 12, weight: .bold))
+                Text("\(loan.name) · \(loan.isCard ? "cleared in" : "debt-free in")")
+                    .nunito(13, .bold)
+            }
+            .foregroundStyle(.white.opacity(0.85))
             HStack(spacing: 10) {
                 statTile("\(monthsDays.m)", "months")
                 statTile("\(monthsDays.d)", "days")
-                statTile("\(loan.emisLeft)", "EMIs left")
+                statTile("\(loan.emisLeft)", "\(loan.kind.noun)s left")
             }
             .padding(.top, 12)
             let sooner = loan.daysSooner(extra: extra)
@@ -287,6 +294,7 @@ private struct AddLoanSheet: View {
     @State private var name = ""
     @State private var remaining = ""
     @State private var emi = ""
+    @State private var kind: LoanKind = .loan
 
     private var canSave: Bool {
         !name.trimmingCharacters(in: .whitespaces).isEmpty
@@ -295,14 +303,23 @@ private struct AddLoanSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("add a loan").nunito(24, .black).foregroundStyle(Palette.ink)
+            Text(kind == .card ? "add a credit card" : "add a loan")
+                .nunito(24, .black).foregroundStyle(Palette.ink)
                 .padding(.top, 8)
-            field("what is it?", "iPhone loan", text: $name, numeric: false)
-            field("left to pay", "18,200", text: $remaining, numeric: true)
-            field("EMI / month", "9,100", text: $emi, numeric: true)
+
+            HStack(spacing: 8) {
+                typeChip(.loan, "loan")
+                typeChip(.card, "credit card")
+            }
+
+            field("what is it?", kind == .card ? "HDFC card" : "iPhone loan", text: $name, numeric: false)
+            field(kind == .card ? "outstanding" : "left to pay", "18,200", text: $remaining, numeric: true)
+            field(kind == .card ? "monthly bill" : "EMI / month", "9,100", text: $emi, numeric: true)
             Spacer()
-            GradientCTA(title: "add loan", pulse: false) {
+            GradientCTA(title: kind == .card ? "add card" : "add loan", pulse: false) {
                 let loan = Loan(name: name.trimmingCharacters(in: .whitespaces),
+                                emoji: kind == .card ? "💳" : "🏦",
+                                kind: kind,
                                 originalAmount: Double(remaining) ?? 0,
                                 emiAmount: Double(emi) ?? 0)
                 context.insert(loan)
@@ -317,6 +334,16 @@ private struct AddLoanSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Palette.bg.ignoresSafeArea())
         .presentationDetents([.medium, .large])
+    }
+
+    private func typeChip(_ target: LoanKind, _ label: String) -> some View {
+        Button {
+            Haptics.selection(); kind = target
+        } label: {
+            PillChip(label: label, systemImage: target.icon, selected: kind == target,
+                     selectedTint: Palette.peachTint, selectedTextColor: Palette.peachText)
+        }
+        .buttonStyle(.pressable)
     }
 
     private func field(_ label: String, _ placeholder: String, text: Binding<String>, numeric: Bool) -> some View {

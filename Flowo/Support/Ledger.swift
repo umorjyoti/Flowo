@@ -44,13 +44,26 @@ enum Ledger {
             .reduce(0) { $0 + $1.amount }
     }
 
-    /// ponytail: daily budget = today's opening balance spread over the days left in
-    /// the month — matches the onboarding "₹1,612/day for july" framing. No carryover model.
+    /// Daily budget, in priority order: explicit daily budget → monthly budget ÷ days →
+    /// auto (today's opening balance spread over the days left, the onboarding framing).
     static func dailyAllowance(txns: [Txn], settings: AppSettings = .shared, now: Date = .now) -> Double {
+        if settings.dailyBudget > 0 { return settings.dailyBudget }
         let cal = Calendar.current
+        if settings.monthlyBudget > 0 {
+            return settings.monthlyBudget / Double(cal.daysInMonth(for: now))
+        }
         let daysLeft = max(cal.daysInMonth(for: now) - cal.component(.day, from: now) + 1, 1)
         let balanceStartOfToday = currentBalance(txns: txns, settings: settings) + spentToday(txns: txns, now: now)
         return max(balanceStartOfToday / Double(daysLeft), 0)
+    }
+
+    /// Month-to-date spend vs the effective monthly budget (explicit, or daily×days).
+    static func monthlyBudget(settings: AppSettings = .shared, now: Date = .now) -> Double {
+        if settings.monthlyBudget > 0 { return settings.monthlyBudget }
+        if settings.dailyBudget > 0 {
+            return settings.dailyBudget * Double(Calendar.current.daysInMonth(for: now))
+        }
+        return 0
     }
 
     /// "₹987 left in today's budget" (F3 header).

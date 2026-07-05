@@ -22,11 +22,12 @@ struct ProfileView: View {
                     .padding(.top, 10).riseIn(0)
 
                 nameCard(settings).riseIn(0.1)
-                currencyCard(settings).riseIn(0.15)
-                appearanceCard(settings).riseIn(0.2)
-                categoriesCard.riseIn(0.25)
-                roundUpsCard(settings).riseIn(0.3)
-                privacyCard(settings).riseIn(0.35)
+                budgetsCard(settings).riseIn(0.15)
+                currencyCard(settings).riseIn(0.2)
+                appearanceCard(settings).riseIn(0.25)
+                categoriesCard.riseIn(0.3)
+                roundUpsCard(settings).riseIn(0.35)
+                privacyCard(settings).riseIn(0.4)
 
                 Text("flowo · track the flow · v0.1")
                     .nunito(11, .semibold).foregroundStyle(Palette.inkFaint)
@@ -51,6 +52,43 @@ struct ProfileView: View {
                 get: { settings.userName },
                 set: { settings.userName = $0 }))
                 .nunito(16, .bold).foregroundStyle(Palette.ink)
+        }
+    }
+
+    // MARK: budgets (daily takes priority; monthly used when no daily set)
+
+    private func budgetsCard(_ settings: AppSettings) -> some View {
+        section("budgets") {
+            VStack(spacing: 12) {
+                budgetField("daily", get: { settings.dailyBudget }, set: { settings.dailyBudget = $0 })
+                budgetField("monthly", get: { settings.monthlyBudget }, set: { settings.monthlyBudget = $0 })
+                Text(settings.dailyBudget > 0
+                     ? "using your daily budget"
+                     : settings.monthlyBudget > 0
+                        ? "split into \(Money.format(settings.monthlyBudget / 30))/day"
+                        : "leave blank and we'll pace it from your balance")
+                    .nunito(11.5, .semibold).foregroundStyle(Palette.inkFaint)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+            }
+        }
+    }
+
+    private func budgetField(_ label: String, get: @escaping () -> Double, set: @escaping (Double) -> Void) -> some View {
+        HStack {
+            Text(label).nunito(14, .bold).foregroundStyle(Palette.ink)
+            Spacer()
+            HStack(spacing: 2) {
+                Text(Money.symbol()).nunito(14, .heavy).foregroundStyle(Palette.inkSoft)
+                TextField("0", text: Binding(
+                    get: { get() > 0 ? String(Int(get())) : "" },
+                    set: { set(Double($0.filter(\.isNumber)) ?? 0) }))
+                    .keyboardType(.numberPad)
+                    .multilineTextAlignment(.trailing)
+                    .nunito(15, .heavy).foregroundStyle(Palette.ink)
+                    .frame(width: 90)
+            }
+            .padding(.horizontal, 12).padding(.vertical, 8)
+            .background(Palette.chip, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
         }
     }
 

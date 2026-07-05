@@ -1,6 +1,23 @@
 import LocalAuthentication
 import SwiftUI
 
+/// Shared Face ID / passcode auth. Used by the app-lock gate and the balance reveal.
+enum Biometrics {
+    /// Runs biometric auth. If the device has no biometrics/passcode, succeeds
+    /// (so features never brick on such devices/simulators).
+    static func authenticate(reason: String, completion: @escaping (Bool) -> Void) {
+        let ctx = LAContext()
+        var error: NSError?
+        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
+            completion(true)
+            return
+        }
+        ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason) { ok, _ in
+            DispatchQueue.main.async { completion(ok) }
+        }
+    }
+}
+
 /// Face ID gate: covers the app until authenticated; re-locks on background.
 struct AppLockGate: ViewModifier {
     @Environment(AppSettings.self) private var settings
@@ -44,16 +61,8 @@ struct AppLockGate: ViewModifier {
     }
 
     private func authenticate() {
-        let ctx = LAContext()
-        var error: NSError?
-        guard ctx.canEvaluatePolicy(.deviceOwnerAuthentication, error: &error) else {
-            unlocked = true // no biometrics/passcode on device — don't brick the app
-            return
-        }
-        ctx.evaluatePolicy(.deviceOwnerAuthentication, localizedReason: "Unlock Flowo") { ok, _ in
-            DispatchQueue.main.async {
-                withAnimation(.easeOut(duration: 0.25)) { unlocked = ok }
-            }
+        Biometrics.authenticate(reason: "Unlock Flowo") { ok in
+            withAnimation(.easeOut(duration: 0.25)) { unlocked = ok }
         }
     }
 }

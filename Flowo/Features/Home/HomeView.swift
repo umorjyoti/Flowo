@@ -145,6 +145,7 @@ struct HomeView: View {
         .background(Palette.heroGradient)
         .clipShape(RoundedRectangle(cornerRadius: 32, style: .continuous))
         .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (0, 1, 0))
+        .overlay(alignment: .topTrailing) { eyeButton }
         .padding(.horizontal, 20)
         .padding(.top, 18)
         .contentShape(Rectangle())
@@ -154,18 +155,54 @@ struct HomeView: View {
         }
     }
 
+    /// Reveal needs Face ID; hiding is free. Persisted, so it survives flips and launches.
+    private var eyeButton: some View {
+        Button {
+            if settings.balanceHidden {
+                Biometrics.authenticate(reason: "View your balance") { ok in
+                    guard ok else { return }
+                    Haptics.soft()
+                    withAnimation(.springFast) { settings.balanceHidden = false }
+                }
+            } else {
+                Haptics.selection()
+                withAnimation(.springFast) { settings.balanceHidden = true }
+            }
+        } label: {
+            Image(systemName: settings.balanceHidden ? "eye.slash.fill" : "eye.fill")
+                .font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(.white.opacity(0.9))
+                .frame(width: 38, height: 38)
+                .background(.white.opacity(0.18), in: Circle())
+        }
+        .buttonStyle(.pressable)
+        .rotation3DEffect(.degrees(flipped ? 180 : 0), axis: (0, 1, 0))
+        .padding(14)
+    }
+
+    private func maskedAmount(_ value: Double) -> String {
+        settings.balanceHidden ? "••••••" : Money.format(value)
+    }
+
     private var heroFront: some View {
         VStack(alignment: .leading, spacing: 0) {
             Text("balance this month")
                 .nunito(13, .bold).foregroundStyle(.white.opacity(0.75)).tracking(0.4)
-            AmountText(value: stats.balance, font: Fonts.nunito(44, .black))
-                .foregroundStyle(.white)
-                .padding(.top, 4)
+            Group {
+                if settings.balanceHidden {
+                    Text("••••••").nunito(44, .black).foregroundStyle(.white)
+                } else {
+                    AmountText(value: stats.balance, font: Fonts.nunito(44, .black))
+                        .foregroundStyle(.white)
+                }
+            }
+            .padding(.top, 4)
             HStack(spacing: 8) {
-                glassChip("↓ spent \(Money.format(stats.spent))")
-                glassChip("↑ added \(Money.format(stats.added))")
+                glassChip("↓ spent \(maskedAmount(stats.spent))")
+                glassChip("↑ added \(maskedAmount(stats.added))")
             }
             .padding(.top, 14)
+            .padding(.trailing, 44) // clear the eye button
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }
@@ -180,6 +217,7 @@ struct HomeView: View {
             Rectangle().fill(.white.opacity(0.3)).frame(height: 1)
             mathRow("balance", stats.balance, emphasis: true)
         }
+        .padding(.trailing, 40) // clear the eye button
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
@@ -187,7 +225,7 @@ struct HomeView: View {
         HStack {
             Text(label).nunito(12, emphasis ? .heavy : .semibold).foregroundStyle(.white.opacity(emphasis ? 1 : 0.8))
             Spacer()
-            Text(Money.format(value)).nunito(emphasis ? 15 : 12.5, emphasis ? .black : .heavy).foregroundStyle(.white)
+            Text(maskedAmount(value)).nunito(emphasis ? 15 : 12.5, emphasis ? .black : .heavy).foregroundStyle(.white)
         }
     }
 

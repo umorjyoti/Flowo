@@ -31,6 +31,13 @@ final class AppSettings {
     var goalAmount: Double { didSet { d.set(goalAmount, forKey: "goalAmount") } }
     var goalDate: Date? { didSet { d.set(goalDate?.timeIntervalSince1970 ?? 0, forKey: "goalDate") } }
 
+    // Explicit budgets (0 = auto: derive daily from balance ÷ days left, per onboarding).
+    var dailyBudget: Double { didSet { d.set(dailyBudget, forKey: "dailyBudget") } }
+    var monthlyBudget: Double { didSet { d.set(monthlyBudget, forKey: "monthlyBudget") } }
+
+    /// Home balance masked until revealed with Face ID; persists across launches.
+    var balanceHidden: Bool { didSet { d.set(balanceHidden, forKey: "balanceHidden") } }
+
     private init() {
         onboarded = d.bool(forKey: "onboarded")
         currencyCode = d.string(forKey: "currencyCode") ?? "INR"
@@ -48,6 +55,9 @@ final class AppSettings {
         goalAmount = d.double(forKey: "goalAmount")
         let g = d.double(forKey: "goalDate")
         goalDate = g > 0 ? Date(timeIntervalSince1970: g) : nil
+        dailyBudget = d.double(forKey: "dailyBudget")
+        monthlyBudget = d.double(forKey: "monthlyBudget")
+        balanceHidden = d.bool(forKey: "balanceHidden")
     }
 }
 

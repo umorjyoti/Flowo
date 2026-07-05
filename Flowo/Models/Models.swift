@@ -176,11 +176,20 @@ final class JarEntry {
 
 // MARK: - Loans
 
+enum LoanKind: String {
+    case loan, card // card = credit-card bill
+
+    var noun: String { self == .card ? "bill" : "EMI" }
+    var icon: String { self == .card ? "creditcard.fill" : "building.columns.fill" }
+    var title: String { self == .card ? "credit cards" : "loans" }
+}
+
 @Model
 final class Loan {
     @Attribute(.unique) var id: UUID
     var name: String
     var emoji: String
+    var kindRaw: String
     var originalAmount: Double // "left to pay" when the loan was added
     var emiAmount: Double
     var startDate: Date // anchors the monthly due day
@@ -189,16 +198,20 @@ final class Loan {
     var deletedAt: Date?
     @Relationship(deleteRule: .cascade, inverse: \EmiPayment.loan) var payments: [EmiPayment] = []
 
-    init(name: String, emoji: String = "📱", originalAmount: Double, emiAmount: Double, startDate: Date = .now) {
+    init(name: String, emoji: String = "📱", kind: LoanKind = .loan, originalAmount: Double, emiAmount: Double, startDate: Date = .now) {
         self.id = UUID()
         self.name = name
         self.emoji = emoji
+        self.kindRaw = kind.rawValue
         self.originalAmount = originalAmount
         self.emiAmount = emiAmount
         self.startDate = startDate
         self.createdAt = .now
         self.updatedAt = .now
     }
+
+    var kind: LoanKind { LoanKind(rawValue: kindRaw) ?? .loan }
+    var isCard: Bool { kind == .card }
 
     var activePayments: [EmiPayment] {
         payments.filter { $0.deletedAt == nil }.sorted { $0.date < $1.date }
