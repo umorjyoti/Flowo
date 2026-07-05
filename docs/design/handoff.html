@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics>
+<meta name="design_doc_mode" content="canvas">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#ebe9e2;font-family:system-ui,sans-serif}
+.flow{padding:48px 56px 40px;border-bottom:2px dashed rgba(0,0,0,.1);scroll-margin-top:16px;width:max-content;min-width:100%;box-sizing:border-box}
+.fhd{display:flex;align-items:baseline;gap:12px;margin:0 0 6px}
+.fid{font:700 11px ui-monospace,Menlo,monospace;padding:4px 9px;background:#3d3a34;color:#fff;border-radius:6px;text-decoration:none}
+.fname{font:800 20px/1.2 'Nunito',sans-serif;color:#3d3a34}
+.fdesc{font:600 13px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.5);margin:0 0 26px;max-width:860px}
+.row{display:flex;gap:0;align-items:flex-start;flex-wrap:nowrap;width:max-content}
+.shot{display:flex;flex-direction:column;gap:10px;width:393px;flex:none}
+.slabel{font:700 12px ui-monospace,Menlo,monospace;color:#3d3a34;display:flex;align-items:center;gap:8px}
+.snum{width:20px;height:20px;border-radius:10px;background:#9d8ce0;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:800 11px 'Nunito',sans-serif;flex:none}
+.notes{font:600 12px/1.6 system-ui,sans-serif;color:rgba(0,0,0,.55);margin:0;padding:0 4px;list-style:none;display:flex;flex-direction:column;gap:5px;max-width:380px}
+.notes li{display:flex;gap:8px}
+.notes li::before{content:"·";color:#9d8ce0;font-weight:900}
+.ux{background:#fff8e8;border:1px solid #ecd9a0;border-radius:10px;padding:10px 12px;font:600 12px/1.55 system-ui,sans-serif;color:#6b5d33;max-width:376px}
+.arr{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:0 10px;align-self:center;margin-top:-80px;flex:none}
+.trig{font:700 11px ui-monospace,Menlo,monospace;color:#fff;background:#9d8ce0;padding:5px 10px;border-radius:14px;white-space:nowrap}
+.aline{font-size:26px;color:#9d8ce0;font-weight:400}
+.badge{position:absolute;width:24px;height:24px;border-radius:12px;background:#9d8ce0;color:#fff;display:flex;align-items:center;justify-content:center;font:800 12px 'Nunito',sans-serif;box-shadow:0 2px 8px rgba(157,140,224,.5);z-index:30}
+@keyframes floaty{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(14px,-18px) scale(1.06)}66%{transform:translate(-10px,10px) scale(.96)}}
+@keyframes floaty2{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-16px,14px) scale(1.08)}}
+@keyframes riseIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fillBar{from{width:0}}
+@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 8px 24px rgba(167,139,250,.45)}50%{transform:scale(1.06);box-shadow:0 10px 32px rgba(167,139,250,.65)}}
+@keyframes shimmer{0%{background-position:-200% 0}100%{background-position:200% 0}}
+@keyframes wiggle{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes bobble{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+@keyframes confFall{0%{transform:translateY(-60px) rotate(0deg);opacity:1}100%{transform:translateY(700px) rotate(540deg);opacity:.6}}
+@keyframes popIn{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12)}100%{transform:scale(1);opacity:1}}
+</style>
+</helmet>
+
+<div style="padding:44px 56px 8px">
+  <div style="font:900 30px 'Nunito',sans-serif;color:#3d3a34">cloud soft — finance manager · design handoff</div>
+  <div style="font:600 13px/1.6 system-ui,sans-serif;color:rgba(0,0,0,.5);margin-top:8px;max-width:820px">Gen-Z daily-spend tracker. Design language: cream canvas <b>#faf8f2</b>, lavender <b>#9d8ce0</b>, mint <b>#5fae7d</b>, peach <b>#e88f5e</b>, ink <b>#3d3a34</b> · type: Nunito (rounded) · corner radius 20–32 · all hit targets ≥44px · every transition springy (spring damping .7), every save gives haptic + motion feedback. Yellow cards = UX rationale for devs.</div>
+</div>
+
+<!-- ═══════════════ FLOW 1 · ONBOARDING ═══════════════ -->
+<section class="flow" id="f1">
+<div class="fhd"><a class="fid" href="#f1">F1</a><span class="fname">Onboarding — 3 gentle steps, ~40 seconds</span></div>
+<p class="fdesc">One question per screen, big type, skip always available. Goal: get to Home with a usable budget — never a form wall. Each answer immediately shows a payoff (daily budget, debt-free date, jar target) so entering data feels rewarding, not administrative.</p>
+<div class="row">
+
+<div class="shot">
+<div class="slabel"><span class="snum">1</span>opening balance + currency</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#faf8f2;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="position:absolute;top:100px;right:-50px;width:180px;height:180px;border-radius:50%;background:#e9e3f8;opacity:.7;animation:floaty 9s ease-in-out infinite"></div>
+  <div style="position:absolute;bottom:180px;left:-60px;width:200px;height:200px;border-radius:50%;background:#dff0e4;opacity:.6;animation:floaty2 11s ease-in-out infinite"></div>
+  <div style="padding:70px 30px 0;position:relative;animation:riseIn .6s ease both">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;gap:6px"><div style="width:24px;height:6px;border-radius:3px;background:#9d8ce0"></div><div style="width:24px;height:6px;border-radius:3px;background:#ece7dc"></div><div style="width:24px;height:6px;border-radius:3px;background:#ece7dc"></div></div>
+      <div style="font-size:13px;font-weight:800;color:#b0aaa0">skip</div>
+    </div>
+    <div style="font-size:40px;margin-top:36px;animation:bobble 3s ease-in-out infinite">☁️</div>
+    <div style="font-size:30px;font-weight:900;color:#3d3a34;margin-top:14px;line-height:1.25">how much are you<br>starting july with?</div>
+    <div style="font-size:14px;font-weight:600;color:#a8a29a;margin-top:10px;line-height:1.5">your opening balance — salary, savings, whatever's in the pot. no judgement, just a starting line.</div>
+  </div>
+  <div style="margin:34px 30px 0;position:relative;animation:riseIn .6s .15s ease both">
+    <div style="display:flex;align-items:center;gap:12px;border-bottom:3px solid #c9b8f0;padding-bottom:10px">
+      <div style="padding:8px 14px;border-radius:16px;background:#e9e3f8;font-size:15px;font-weight:900;color:#544a78">₹ ▾</div>
+      <div style="font-size:42px;font-weight:900;color:#3d3a34;letter-spacing:-1px">50,000<span style="animation:wiggle 1s ease-in-out infinite;display:inline-block;color:#b3a2e8">|</span></div>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:16px">
+      <div style="padding:8px 14px;border-radius:16px;background:#e9e3f8;font-size:12.5px;font-weight:800;color:#544a78">₹ INR ✓</div>
+      <div style="padding:8px 14px;border-radius:16px;background:#f0ecdc;font-size:12.5px;font-weight:800;color:#a8a29a">$ USD</div>
+      <div style="padding:8px 14px;border-radius:16px;background:#f0ecdc;font-size:12.5px;font-weight:800;color:#a8a29a">€ EUR</div>
+      <div style="padding:8px 14px;border-radius:16px;background:#f0ecdc;font-size:12.5px;font-weight:800;color:#a8a29a">£ GBP</div>
+    </div>
+    <div style="margin-top:20px;padding:14px 16px;border-radius:20px;background:#dff0e4;font-size:13px;font-weight:800;color:#3d5c48;animation:popIn .5s .4s ease both">that's ~₹1,612/day for july 🌱</div>
+  </div>
+  <div style="flex:1"></div>
+  <div style="margin:0 26px 34px;height:58px;border-radius:29px;background:linear-gradient(135deg,#b3a2e8,#9d8ce0);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;box-shadow:0 8px 24px rgba(167,139,250,.4);position:relative">next →</div>
+</div>
+</x-import>
+<ul class="notes">
+<li>currency chips, not a dropdown — 1 tap, switchable later from Home</li>
+<li>daily-budget preview pops in live as the amount is typed (reward)</li>
+</ul>
+</div>
+
+<div class="arr"><span class="trig">tap next</span><span class="aline">⟶</span></div>
+
+<div class="shot">
+<div class="slabel"><span class="snum">2</span>loans — optional, instant payoff date</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#faf8f2;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="position:absolute;top:140px;left:-60px;width:190px;height:190px;border-radius:50%;background:#fdeadf;opacity:.7;animation:floaty 10s ease-in-out infinite"></div>
+  <div style="padding:70px 30px 0;position:relative;animation:riseIn .6s ease both">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;gap:6px"><div style="width:24px;height:6px;border-radius:3px;background:#9d8ce0"></div><div style="width:24px;height:6px;border-radius:3px;background:#9d8ce0"></div><div style="width:24px;height:6px;border-radius:3px;background:#ece7dc"></div></div>
+      <div style="font-size:13px;font-weight:800;color:#b0aaa0">skip</div>
+    </div>
+    <div style="font-size:40px;margin-top:36px;animation:bobble 3s ease-in-out infinite">📱</div>
+    <div style="font-size:30px;font-weight:900;color:#3d3a34;margin-top:14px;line-height:1.25">anything you're<br>paying off?</div>
+    <div style="font-size:14px;font-weight:600;color:#a8a29a;margin-top:10px;line-height:1.5">add a loan or EMI and we'll count down to your debt-free day together.</div>
+  </div>
+  <div style="margin:30px 30px 0;position:relative;animation:riseIn .6s .15s ease both;display:flex;flex-direction:column;gap:12px">
+    <div style="padding:16px 18px;border-radius:22px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05);display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:13.5px;font-weight:800;color:#3d3a34">what's it for?</span><span style="font-size:13.5px;font-weight:800;color:#9d8ce0">iPhone 16</span>
+    </div>
+    <div style="display:flex;gap:12px">
+      <div style="flex:1;padding:16px 18px;border-radius:22px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)"><div style="font-size:11px;font-weight:800;color:#a8a29a">LEFT TO PAY</div><div style="font-size:17px;font-weight:900;color:#3d3a34;margin-top:2px">₹18,200</div></div>
+      <div style="flex:1;padding:16px 18px;border-radius:22px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)"><div style="font-size:11px;font-weight:800;color:#a8a29a">EMI / MONTH</div><div style="font-size:17px;font-weight:900;color:#3d3a34;margin-top:2px">₹9,100</div></div>
+    </div>
+    <div style="padding:16px 18px;border-radius:22px;background:#e9e3f8;display:flex;gap:12px;align-items:center;animation:popIn .5s .4s ease both">
+      <span style="font-size:22px">🏁</span><span style="font-size:13px;font-weight:800;color:#544a78;line-height:1.4">at this pace you're debt-free <b>nov 30</b> — 147 days. we'll celebrate every EMI 🎉</span>
+    </div>
+  </div>
+  <div style="flex:1"></div>
+  <div style="margin:0 26px 34px;height:58px;border-radius:29px;background:linear-gradient(135deg,#b3a2e8,#9d8ce0);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;box-shadow:0 8px 24px rgba(167,139,250,.4)">next →</div>
+</div>
+</x-import>
+<ul class="notes">
+<li>only 3 fields; interest math hidden — the payoff DATE is the motivator</li>
+<li>skippable — loans can be added later from the Loans tab</li>
+</ul>
+</div>
+
+<div class="arr"><span class="trig">tap next</span><span class="aline">⟶</span></div>
+
+<div class="shot">
+<div class="slabel"><span class="snum">3</span>first jar — end on a dream</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#faf8f2;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="position:absolute;top:120px;right:-60px;width:200px;height:200px;border-radius:50%;background:#dff0e4;opacity:.7;animation:floaty2 10s ease-in-out infinite"></div>
+  <div style="padding:70px 30px 0;position:relative;animation:riseIn .6s ease both">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;gap:6px"><div style="width:24px;height:6px;border-radius:3px;background:#9d8ce0"></div><div style="width:24px;height:6px;border-radius:3px;background:#9d8ce0"></div><div style="width:24px;height:6px;border-radius:3px;background:#9d8ce0"></div></div>
+      <div style="font-size:13px;font-weight:800;color:#b0aaa0">skip</div>
+    </div>
+    <div style="font-size:40px;margin-top:36px;animation:bobble 3s ease-in-out infinite">🫙</div>
+    <div style="font-size:30px;font-weight:900;color:#3d3a34;margin-top:14px;line-height:1.25">what are you<br>saving for?</div>
+    <div style="font-size:14px;font-weight:600;color:#a8a29a;margin-top:10px;line-height:1.5">make your first jar. spare change and streak rewards will trickle in on their own.</div>
+  </div>
+  <div style="margin:28px 30px 0;display:flex;flex-wrap:wrap;gap:10px;position:relative;animation:riseIn .6s .15s ease both">
+    <div style="padding:12px 18px;border-radius:22px;background:#dff0e4;border:2px solid #5fae7d;display:flex;gap:8px;align-items:center"><span style="font-size:18px">🏝️</span><span style="font-size:13.5px;font-weight:800;color:#3d5c48">trip</span></div>
+    <div style="padding:12px 18px;border-radius:22px;background:#f0ecdc;display:flex;gap:8px;align-items:center;opacity:.7"><span style="font-size:18px">🎧</span><span style="font-size:13.5px;font-weight:800;color:#7d7458">gadget</span></div>
+    <div style="padding:12px 18px;border-radius:22px;background:#f0ecdc;display:flex;gap:8px;align-items:center;opacity:.7"><span style="font-size:18px">🎂</span><span style="font-size:13.5px;font-weight:800;color:#7d7458">gift</span></div>
+    <div style="padding:12px 18px;border-radius:22px;background:#f0ecdc;display:flex;gap:8px;align-items:center;opacity:.7"><span style="font-size:18px">🎫</span><span style="font-size:13.5px;font-weight:800;color:#7d7458">concert</span></div>
+    <div style="padding:12px 18px;border-radius:22px;background:#f0ecdc;display:flex;gap:8px;align-items:center;opacity:.7"><span style="font-size:18px">✨</span><span style="font-size:13.5px;font-weight:800;color:#7d7458">custom</span></div>
+  </div>
+  <div style="margin:20px 30px 0;padding:20px;border-radius:26px;background:#dff0e4;position:relative;animation:popIn .5s .35s ease both">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div><div style="font-size:16px;font-weight:900;color:#3d5c48">🏝️ Goa trip</div><div style="font-size:12px;font-weight:700;color:#6d8a79;margin-top:2px">target ₹25,000 · by dec</div></div>
+      <div style="font-size:26px;animation:bobble 2.6s ease-in-out infinite">🌊</div>
+    </div>
+    <div style="height:8px;border-radius:5px;background:rgba(61,92,72,.15);margin-top:14px;overflow:hidden"><div style="height:100%;width:4%;border-radius:5px;background:#5fae7d;animation:fillBar 1s .6s ease both"></div></div>
+    <div style="font-size:11.5px;font-weight:700;color:#6d8a79;margin-top:8px">₹115/day tucks this away by december ✓</div>
+  </div>
+  <div style="flex:1"></div>
+  <div style="margin:0 26px 34px;height:58px;border-radius:29px;background:linear-gradient(135deg,#8fd4ac,#5fae7d);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;box-shadow:0 8px 24px rgba(95,174,125,.4);animation:pulse 2.6s ease-in-out infinite">take me home ☁️</div>
+</div>
+</x-import>
+<ul class="notes">
+<li>ends on a positive (a dream), not a chore → lands on Home with jar visible</li>
+<li>per-day framing (₹115/day) makes targets feel achievable</li>
+</ul>
+</div>
+
+</div>
+<div class="ux" style="margin-top:22px">UX rationale: onboarding order is balance → debt → dream. Each screen converts raw numbers into a feeling (daily budget / freedom date / per-day dream). Skipping any step still produces a working Home; empty states re-prompt gently.</div>
+</section>
+
+<!-- ═══════════════ FLOW 2 · HOME = HUB ═══════════════ -->
+<section class="flow" id="f2">
+<div class="fhd"><a class="fid" href="#f2">F2</a><span class="fname">Home — the hub, every zone is a door</span></div>
+<p class="fdesc">Home answers one question at a glance — "am I okay?" — then routes everywhere. Numbered pins map each tap target to its flow below. The + FAB is thumb-anchored, reachable one-handed; it is the same entry the widgets deep-link into.</p>
+<div class="row">
+
+<div class="shot">
+<div class="slabel"><span class="snum">·</span>home / dashboard — annotated</div>
+<div style="position:relative">
+<div class="badge" style="top:170px;left:18px">1</div>
+<div class="badge" style="top:330px;left:18px">2</div>
+<div class="badge" style="top:330px;right:18px">3</div>
+<div class="badge" style="top:470px;left:18px">4</div>
+<div class="badge" style="bottom:80px;left:50%;margin-left:-12px">5</div>
+<div class="badge" style="bottom:60px;right:26px">6</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#faf8f2;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="padding:64px 24px 0;display:flex;justify-content:space-between;align-items:center;animation:riseIn .6s ease both">
+    <div>
+      <div style="font-size:14px;font-weight:600;color:#a8a29a">good morning ☁️</div>
+      <div style="font-size:22px;font-weight:800;color:#3d3a34">Maya</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div style="padding:6px 12px;border-radius:16px;background:#f0ecdc;font-size:12px;font-weight:800;color:#7d7458">₹ ▾</div>
+      <div style="width:44px;height:44px;border-radius:22px;background:#e9e3f8;display:flex;align-items:center;justify-content:center;font-size:20px">🌸</div>
+    </div>
+  </div>
+  <div style="margin:18px 20px 0;padding:26px 24px;border-radius:32px;background:linear-gradient(135deg,#c9b8f0 0%,#b3a2e8 55%,#9d8ce0 100%);position:relative;overflow:hidden;animation:riseIn .6s .1s ease both">
+    <div style="position:absolute;top:-30px;right:-20px;width:120px;height:120px;border-radius:60px;background:rgba(255,255,255,.18);animation:floaty 7s ease-in-out infinite"></div>
+    <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,.75);letter-spacing:.4px;position:relative">balance this month</div>
+    <div style="font-size:44px;font-weight:900;color:#fff;margin-top:4px;position:relative;letter-spacing:-1px">₹42,318</div>
+    <div style="display:flex;gap:8px;margin-top:14px;position:relative">
+      <div style="padding:7px 14px;border-radius:16px;background:rgba(255,255,255,.22);font-size:12.5px;font-weight:700;color:#fff">↓ spent ₹8,120</div>
+      <div style="padding:7px 14px;border-radius:16px;background:rgba(255,255,255,.22);font-size:12.5px;font-weight:700;color:#fff">↑ added ₹50,000</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;margin:16px 20px 0;animation:riseIn .6s .2s ease both">
+    <div style="flex:1;padding:16px;border-radius:24px;background:#dff0e4">
+      <div style="font-size:20px;animation:bobble 3s ease-in-out infinite">🏝️</div>
+      <div style="font-size:13px;font-weight:800;color:#3d5c48;margin-top:6px">Goa jar</div>
+      <div style="height:7px;border-radius:4px;background:rgba(61,92,72,.15);margin-top:8px;overflow:hidden"><div style="height:100%;width:64%;border-radius:4px;background:#5fae7d;animation:fillBar 1.2s .5s ease both"></div></div>
+      <div style="font-size:11.5px;font-weight:700;color:#6d8a79;margin-top:6px">₹16k / ₹25k</div>
+    </div>
+    <div style="flex:1;padding:16px;border-radius:24px;background:#fdeadf">
+      <div style="font-size:20px;animation:bobble 3s .4s ease-in-out infinite">📱</div>
+      <div style="font-size:13px;font-weight:800;color:#7a4f33;margin-top:6px">iPhone loan</div>
+      <div style="height:7px;border-radius:4px;background:rgba(122,79,51,.15);margin-top:8px;overflow:hidden"><div style="height:100%;width:78%;border-radius:4px;background:#e88f5e;animation:fillBar 1.2s .6s ease both"></div></div>
+      <div style="font-size:11.5px;font-weight:700;color:#a0765a;margin-top:6px">78% paid 🎉</div>
+    </div>
+  </div>
+  <div style="flex:1;margin:18px 20px 0;animation:riseIn .6s .3s ease both">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div style="font-size:15px;font-weight:800;color:#3d3a34">today</div>
+      <div style="font-size:12px;font-weight:700;color:#b0aaa0">−₹640</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)">
+        <div style="width:40px;height:40px;border-radius:14px;background:#fdeff4;display:flex;align-items:center;justify-content:center;font-size:18px">🧋</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:800;color:#3d3a34">boba run</div><div style="font-size:11.5px;font-weight:600;color:#b0aaa0">treats · 2:14 pm</div></div>
+        <div style="font-size:14px;font-weight:800;color:#3d3a34">−₹180</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)">
+        <div style="width:40px;height:40px;border-radius:14px;background:#e9f3fb;display:flex;align-items:center;justify-content:center;font-size:18px">🚇</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:800;color:#3d3a34">metro</div><div style="font-size:11.5px;font-weight:600;color:#b0aaa0">transit · 9:02 am</div></div>
+        <div style="font-size:14px;font-weight:800;color:#3d3a34">−₹60</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-around;padding:10px 28px 14px;position:relative">
+    <div style="font-size:22px">🏠</div>
+    <div style="font-size:22px;opacity:.35">🫙</div>
+    <div style="width:58px;height:58px;border-radius:29px;background:linear-gradient(135deg,#b3a2e8,#9d8ce0);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:800;margin-top:-24px;animation:pulse 2.6s ease-in-out infinite">+</div>
+    <div style="font-size:22px;opacity:.35">📊</div>
+    <div style="font-size:22px;opacity:.35">🙂</div>
+  </div>
+</div>
+</x-import>
+</div>
+</div>
+
+<div class="shot" style="width:420px;padding-top:36px;padding-left:16px">
+<ul class="notes" style="font-size:13px;max-width:400px">
+<li><b>① balance hero</b> — tap flips the card to show the month math (opening + added − spent). Number counts up on load (600ms).</li>
+<li><b>② jar card</b> — tap → Jars tab, scrolled to that jar (<a class="fid" href="#f4" style="background:#9d8ce0">F4</a>)</li>
+<li><b>③ loan card</b> — tap → Loans (<a class="fid" href="#f5" style="background:#9d8ce0">F5</a>). Shows % paid, not ₹ owed — progress framing.</li>
+<li><b>④ today list</b> — swipe left on a row = delete, swipe right = change category. Tap header → Monthly (<a class="fid" href="#f6" style="background:#9d8ce0">F6</a>)</li>
+<li><b>⑤ + FAB</b> — Add spend sheet (<a class="fid" href="#f3" style="background:#9d8ce0">F3</a>). Same destination the widgets deep-link to. Springs up from the tab bar.</li>
+<li><b>⑥ tabs</b> — home · jars · insights · profile (currency, dark mode, categories live in profile)</li>
+</ul>
+<div class="ux" style="margin-top:18px">UX rationale: everything above the fold is glanceable in &lt;3s. No charts on Home — feelings first, analysis lives in Insights. All six zones are ≥44px targets; FAB sits in the natural right-thumb arc.</div>
+</div>
+
+</div>
+</section>
+
+
+<!-- ═══════════════ FLOW 3 · ADD A SPEND ═══════════════ -->
+<section class="flow" id="f3">
+<div class="fhd"><a class="fid" href="#f3">F3</a><span class="fname">Add a spend — 3 taps, under 5 seconds</span></div>
+<p class="fdesc">The core loop. Amount first (it's what you remember), category second, note optional. Save = haptic pop + toast + balance ticks down live — the app rewards the honesty of logging, never scolds the spend.</p>
+<div class="row">
+
+<div class="shot">
+<div class="slabel"><span class="snum">1</span>add spend sheet — springs over Home</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#faf8f2;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="padding:64px 24px 0;display:flex;justify-content:space-between;align-items:center;animation:riseIn .5s ease both">
+    <div style="width:38px;height:38px;border-radius:19px;background:#f0ecdc;display:flex;align-items:center;justify-content:center;font-size:16px;color:#7d7458">✕</div>
+    <div style="font-size:16px;font-weight:800;color:#3d3a34">new spend</div>
+    <div style="width:38px"></div>
+  </div>
+  <div style="text-align:center;margin-top:26px;animation:riseIn .5s .1s ease both">
+    <div style="font-size:13px;font-weight:700;color:#b0aaa0">₹987 left in today's budget</div>
+    <div style="font-size:58px;font-weight:900;color:#3d3a34;letter-spacing:-2px;margin-top:6px">₹180<span style="animation:wiggle 1s ease-in-out infinite;display:inline-block;color:#b3a2e8">|</span></div>
+  </div>
+  <div style="display:flex;gap:9px;justify-content:center;margin-top:22px;padding:0 22px;flex-wrap:wrap;animation:riseIn .5s .2s ease both">
+    <div style="padding:10px 16px;border-radius:20px;background:#fdeff4;border:2px solid #e8a8be;display:flex;gap:6px;align-items:center"><span style="font-size:16px">🧋</span><span style="font-size:13px;font-weight:800;color:#8a6b76">treats</span></div>
+    <div style="padding:10px 16px;border-radius:20px;background:#f0ecdc;display:flex;gap:6px;align-items:center;opacity:.65"><span style="font-size:16px">🍔</span><span style="font-size:13px;font-weight:800;color:#7d7458">food</span></div>
+    <div style="padding:10px 16px;border-radius:20px;background:#e9f3fb;display:flex;gap:6px;align-items:center;opacity:.65"><span style="font-size:16px">🚇</span><span style="font-size:13px;font-weight:800;color:#5a7186">transit</span></div>
+    <div style="padding:10px 16px;border-radius:20px;background:#dff0e4;display:flex;gap:6px;align-items:center;opacity:.65"><span style="font-size:16px">🛍️</span><span style="font-size:13px;font-weight:800;color:#3d5c48">shopping</span></div>
+    <div style="padding:10px 16px;border-radius:20px;background:#e9e3f8;display:flex;gap:6px;align-items:center;opacity:.65"><span style="font-size:16px">✨</span><span style="font-size:13px;font-weight:800;color:#6b5f8a">other</span></div>
+  </div>
+  <div style="margin:18px 22px 0;padding:12px 16px;border-radius:18px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05);font-size:13.5px;font-weight:600;color:#b0aaa0;animation:riseIn .5s .3s ease both">add a note… "boba w/ priya"</div>
+  <div style="flex:1"></div>
+  <div style="padding:0 26px;animation:riseIn .5s .35s ease both">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center">
+      <div style="padding:15px;font-size:22px;font-weight:800;color:#3d3a34">1</div><div style="padding:15px;font-size:22px;font-weight:800;color:#3d3a34">2</div><div style="padding:15px;font-size:22px;font-weight:800;color:#3d3a34">3</div>
+      <div style="padding:15px;font-size:22px;font-weight:800;color:#3d3a34">4</div><div style="padding:15px;font-size:22px;font-weight:800;color:#3d3a34">5</div><div style="padding:15px;font-size:22px;font-weight:800;color:#3d3a34">6</div>
+      <div style="padding:15px;font-size:22px;font-weight:800;color:#3d3a34">7</div><div style="padding:15px;font-size:22px;font-weight:800;color:#3d3a34">8</div><div style="padding:15px;font-size:22px;font-weight:800;color:#3d3a34">9</div>
+      <div style="padding:15px;font-size:22px;font-weight:800;color:#b0aaa0">.</div><div style="padding:15px;font-size:22px;font-weight:800;color:#3d3a34">0</div><div style="padding:15px;font-size:20px;font-weight:800;color:#b0aaa0">⌫</div>
+    </div>
+  </div>
+  <div style="margin:8px 22px 30px;height:58px;border-radius:29px;background:linear-gradient(135deg,#b3a2e8,#9d8ce0);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;box-shadow:0 8px 24px rgba(167,139,250,.4);animation:pulse 2.6s ease-in-out infinite">save it ✓</div>
+</div>
+</x-import>
+<ul class="notes">
+<li>opens as a sheet (Home dimmed behind) — context never lost, ✕ or swipe-down cancels</li>
+<li>"₹987 left today" is the only budget cue — informative, not guilt-trippy</li>
+<li>last-used category pre-selected; note field never required</li>
+</ul>
+</div>
+
+<div class="arr"><span class="trig">tap save</span><span class="aline">⟶</span></div>
+
+<div class="shot">
+<div class="slabel"><span class="snum">2</span>saved — toast + live balance tick</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#faf8f2;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="position:absolute;top:70px;left:0;right:0;display:flex;justify-content:center;z-index:40;animation:popIn .5s .2s ease both">
+    <div style="display:flex;align-items:center;gap:10px;padding:12px 18px;border-radius:24px;background:#3d3a34;box-shadow:0 12px 32px rgba(61,58,52,.3)">
+      <span style="font-size:18px">🧋</span>
+      <span style="font-size:13.5px;font-weight:800;color:#fff">logged! −₹180 treats</span>
+      <span style="font-size:12px;font-weight:800;color:#8fd4ac">streak safe 🔥</span>
+    </div>
+  </div>
+  <div style="padding:64px 24px 0;display:flex;justify-content:space-between;align-items:center;opacity:.9">
+    <div>
+      <div style="font-size:14px;font-weight:600;color:#a8a29a">good afternoon ☁️</div>
+      <div style="font-size:22px;font-weight:800;color:#3d3a34">Maya</div>
+    </div>
+    <div style="width:44px;height:44px;border-radius:22px;background:#e9e3f8;display:flex;align-items:center;justify-content:center;font-size:20px">🌸</div>
+  </div>
+  <div style="margin:18px 20px 0;padding:26px 24px;border-radius:32px;background:linear-gradient(135deg,#c9b8f0 0%,#b3a2e8 55%,#9d8ce0 100%);position:relative;overflow:hidden">
+    <div style="position:absolute;top:-30px;right:-20px;width:120px;height:120px;border-radius:60px;background:rgba(255,255,255,.18);animation:floaty 7s ease-in-out infinite"></div>
+    <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,.75);letter-spacing:.4px;position:relative">balance this month</div>
+    <div style="font-size:44px;font-weight:900;color:#fff;margin-top:4px;position:relative;letter-spacing:-1px;animation:popIn .6s .5s ease both">₹42,138</div>
+    <div style="display:flex;gap:8px;margin-top:14px;position:relative">
+      <div style="padding:7px 14px;border-radius:16px;background:rgba(255,255,255,.22);font-size:12.5px;font-weight:700;color:#fff">↓ spent ₹8,300</div>
+      <div style="padding:7px 14px;border-radius:16px;background:rgba(255,255,255,.22);font-size:12.5px;font-weight:700;color:#fff">↑ added ₹50,000</div>
+    </div>
+  </div>
+  <div style="flex:1;margin:18px 20px 0">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div style="font-size:15px;font-weight:800;color:#3d3a34">today</div>
+      <div style="font-size:12px;font-weight:700;color:#b0aaa0">−₹820</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:#fdeff4;border:1.5px solid #e8a8be;animation:popIn .5s .4s ease both">
+        <div style="width:40px;height:40px;border-radius:14px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px">🧋</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:800;color:#3d3a34">boba w/ priya</div><div style="font-size:11.5px;font-weight:600;color:#b0aaa0">treats · just now</div></div>
+        <div style="font-size:14px;font-weight:800;color:#3d3a34">−₹180</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)">
+        <div style="width:40px;height:40px;border-radius:14px;background:#e9f3fb;display:flex;align-items:center;justify-content:center;font-size:18px">🚇</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:800;color:#3d3a34">metro</div><div style="font-size:11.5px;font-weight:600;color:#b0aaa0">transit · 9:02 am</div></div>
+        <div style="font-size:14px;font-weight:800;color:#3d3a34">−₹60</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-around;padding:10px 28px 14px">
+    <div style="font-size:22px">🏠</div>
+    <div style="font-size:22px;opacity:.35">🫙</div>
+    <div style="width:58px;height:58px;border-radius:29px;background:linear-gradient(135deg,#b3a2e8,#9d8ce0);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:800;margin-top:-24px">+</div>
+    <div style="font-size:22px;opacity:.35">📊</div>
+    <div style="font-size:22px;opacity:.35">🙂</div>
+  </div>
+</div>
+</x-import>
+<ul class="notes">
+<li>sheet drops away, toast confirms (2s, tappable to undo), new row slides in highlighted</li>
+<li>balance counts down ₹42,318 → ₹42,138 — the money feels real</li>
+<li>haptic: soft "pop" on save; streak badge reinforces the logging habit itself</li>
+</ul>
+</div>
+
+</div>
+<div class="ux" style="margin-top:22px">UX rationale: we celebrate LOGGING, not spending less — the streak counts days you tracked, so the habit survives expensive days. Undo on the toast removes fear of mistakes; editing later = swipe on any row.</div>
+</section>
+
+<!-- ═══════════════ FLOW 4 · JARS ═══════════════ -->
+<section class="flow" id="f4">
+<div class="fhd"><a class="fid" href="#f4">F4</a><span class="fname">Jars &amp; goals — save without noticing</span></div>
+<p class="fdesc">Jars fill visually like real jars. Detail view shows every drop that got the user here; round-ups make saving passive.</p>
+<div class="row">
+
+<div class="shot">
+<div class="slabel"><span class="snum">1</span>jars overview (tab 2)</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#faf8f2;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="padding:64px 24px 0;animation:riseIn .5s ease both">
+    <div style="font-size:26px;font-weight:900;color:#3d3a34">your jars 🫙</div>
+    <div style="font-size:13.5px;font-weight:600;color:#a8a29a;margin-top:2px">₹23,400 tucked away across 3 jars</div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:20px 22px 0;animation:riseIn .5s .1s ease both">
+    <div style="border-radius:26px;background:#dff0e4;padding:18px 16px;position:relative;overflow:hidden;border:2px solid #5fae7d">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:64%;background:rgba(95,174,125,.22);animation:riseIn 1s .4s ease both"></div>
+      <div style="position:relative"><div style="font-size:26px;animation:bobble 3s ease-in-out infinite">🏝️</div>
+      <div style="font-size:15px;font-weight:800;color:#3d5c48;margin-top:8px">Goa trip</div>
+      <div style="font-size:12px;font-weight:700;color:#6d8a79">₹16,000 / ₹25,000</div>
+      <div style="font-size:22px;font-weight:900;color:#5fae7d;margin-top:10px">64%</div>
+      <div style="font-size:11px;font-weight:700;color:#6d8a79">dec 2026 · on track ✓</div></div>
+    </div>
+    <div style="border-radius:26px;background:#e9e3f8;padding:18px 16px;position:relative;overflow:hidden">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:31%;background:rgba(157,140,224,.22);animation:riseIn 1s .5s ease both"></div>
+      <div style="position:relative"><div style="font-size:26px;animation:bobble 3s .3s ease-in-out infinite">🎧</div>
+      <div style="font-size:15px;font-weight:800;color:#544a78;margin-top:8px">AirPods Pro</div>
+      <div style="font-size:12px;font-weight:700;color:#8177a3">₹7,800 / ₹24,900</div>
+      <div style="font-size:22px;font-weight:900;color:#9d8ce0;margin-top:10px">31%</div>
+      <div style="font-size:11px;font-weight:700;color:#8177a3">₹2k/mo → done by nov</div></div>
+    </div>
+    <div style="border-radius:26px;background:#fdeadf;padding:18px 16px;position:relative;overflow:hidden">
+      <div style="position:absolute;left:0;right:0;bottom:0;height:12%;background:rgba(232,143,94,.22);animation:riseIn 1s .6s ease both"></div>
+      <div style="position:relative"><div style="font-size:26px;animation:bobble 3s .6s ease-in-out infinite">🎂</div>
+      <div style="font-size:15px;font-weight:800;color:#7a4f33;margin-top:8px">Mom's 50th</div>
+      <div style="font-size:12px;font-weight:700;color:#a0765a">₹1,200 / ₹10,000</div>
+      <div style="font-size:22px;font-weight:900;color:#e88f5e;margin-top:10px">12%</div>
+      <div style="font-size:11px;font-weight:700;color:#a0765a">just started 🌱</div></div>
+    </div>
+    <div style="border-radius:26px;border:2px dashed #d5cec0;padding:18px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px">
+      <div style="width:44px;height:44px;border-radius:22px;background:#f0ecdc;display:flex;align-items:center;justify-content:center;font-size:22px;color:#a8a29a">+</div>
+      <div style="font-size:13px;font-weight:800;color:#a8a29a">new jar</div>
+    </div>
+  </div>
+  <div style="margin:18px 22px 0;padding:16px 18px;border-radius:24px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05);display:flex;align-items:center;gap:14px;animation:riseIn .5s .25s ease both">
+    <div style="font-size:24px;animation:wiggle 2.4s ease-in-out infinite">💡</div>
+    <div style="font-size:12.5px;font-weight:700;color:#7d7458;line-height:1.45">round up every spend to the nearest ₹50 → change drops into <b style="color:#3d5c48">Goa trip</b>?</div>
+    <div style="padding:8px 14px;border-radius:16px;background:#dff0e4;font-size:12px;font-weight:800;color:#3d5c48;white-space:nowrap">turn on</div>
+  </div>
+  <div style="flex:1"></div>
+  <div style="display:flex;align-items:center;justify-content:space-around;padding:10px 28px 14px">
+    <div style="font-size:22px;opacity:.35">🏠</div>
+    <div style="font-size:22px">🫙</div>
+    <div style="width:58px;height:58px;border-radius:29px;background:linear-gradient(135deg,#b3a2e8,#9d8ce0);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:800;margin-top:-24px;animation:pulse 2.6s ease-in-out infinite">+</div>
+    <div style="font-size:22px;opacity:.35">📊</div>
+    <div style="font-size:22px;opacity:.35">🙂</div>
+  </div>
+</div>
+</x-import>
+<ul class="notes">
+<li>jars literally fill bottom-up — the % is a picture before it's a number</li>
+<li>each jar states its plan in one line ("₹2k/mo → done by nov")</li>
+</ul>
+</div>
+
+<div class="arr"><span class="trig">tap Goa jar</span><span class="aline">⟶</span></div>
+
+<div class="shot">
+<div class="slabel"><span class="snum">2</span>jar detail — Goa trip</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#dff0e4;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="position:absolute;top:120px;right:-60px;width:200px;height:200px;border-radius:50%;background:rgba(255,255,255,.4);animation:floaty 10s ease-in-out infinite"></div>
+  <div style="padding:64px 24px 0;display:flex;justify-content:space-between;align-items:center;position:relative;animation:riseIn .5s ease both">
+    <div style="width:38px;height:38px;border-radius:19px;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:16px;color:#3d5c48">‹</div>
+    <div style="font-size:16px;font-weight:800;color:#3d5c48">Goa trip</div>
+    <div style="width:38px;height:38px;border-radius:19px;background:rgba(255,255,255,.6);display:flex;align-items:center;justify-content:center;font-size:15px;color:#3d5c48">⋯</div>
+  </div>
+  <div style="text-align:center;margin-top:24px;position:relative;animation:riseIn .5s .1s ease both">
+    <div style="font-size:56px;animation:bobble 3s ease-in-out infinite">🏝️</div>
+    <div style="font-size:44px;font-weight:900;color:#3d5c48;letter-spacing:-1px;margin-top:8px">₹16,000</div>
+    <div style="font-size:13.5px;font-weight:700;color:#6d8a79;margin-top:4px">of ₹25,000 · 64% · dec 2026</div>
+    <div style="margin:18px 60px 0;height:12px;border-radius:7px;background:rgba(61,92,72,.15);overflow:hidden"><div style="height:100%;width:64%;border-radius:7px;background:linear-gradient(90deg,#8fd4ac,#5fae7d);animation:fillBar 1.4s .3s ease both"></div></div>
+    <div style="font-size:12.5px;font-weight:800;color:#3d5c48;margin-top:12px">₹115/day keeps you on track — you're 6 days ahead 🌊</div>
+  </div>
+  <div style="flex:1;margin:24px 22px 0;padding:20px;border-radius:28px 28px 0 0;background:#faf8f2;position:relative;animation:riseIn .5s .2s ease both">
+    <div style="font-size:14px;font-weight:800;color:#3d3a34;margin-bottom:12px">how it filled up</div>
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:18px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)">
+        <span style="font-size:17px">🪙</span><span style="flex:1;font-size:13px;font-weight:700;color:#3d3a34">round-ups this week</span><span style="font-size:13px;font-weight:800;color:#5fae7d">+₹240</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:18px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)">
+        <span style="font-size:17px">🔥</span><span style="flex:1;font-size:13px;font-weight:700;color:#3d3a34">streak reward · 10 days</span><span style="font-size:13px;font-weight:800;color:#5fae7d">+₹100</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:11px 14px;border-radius:18px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)">
+        <span style="font-size:17px">💸</span><span style="flex:1;font-size:13px;font-weight:700;color:#3d3a34">manual top-up · jul 1</span><span style="font-size:13px;font-weight:800;color:#5fae7d">+₹2,000</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:18px">
+      <div style="flex:1;height:52px;border-radius:26px;background:linear-gradient(135deg,#8fd4ac,#5fae7d);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:900;color:#fff;animation:pulse 2.8s ease-in-out infinite">top up 💧</div>
+      <div style="flex:1;height:52px;border-radius:26px;background:#f0ecdc;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#7d7458">withdraw</div>
+    </div>
+  </div>
+</div>
+</x-import>
+<ul class="notes">
+<li>hero = jar theme color full-bleed; history shows round-ups + streak rewards feeding it passively</li>
+<li>withdraw is allowed and neutral — no shame, jars flex with life</li>
+</ul>
+</div>
+
+</div>
+<div class="ux" style="margin-top:22px">UX rationale: jars gamify saving the same way loans gamify payoff — a date, a per-day number, and passive contributions. Round-ups mean the jar grows even in weeks the user saves nothing deliberately.</div>
+</section>
+<!-- ═══════════════ FLOW 5 · LOANS ═══════════════ -->
+<section class="flow" id="f5">
+<div class="fhd"><a class="fid" href="#f5">F5</a><span class="fname">Loan payoff — countdown, EMI, celebration</span></div>
+<p class="fdesc">The motivation engine. The loan is framed as a countdown to freedom, never a debt ledger. Paying an EMI is the biggest moment in the app — it earns a full-screen celebration and visibly moves the freedom date.</p>
+<div class="row">
+
+<div class="shot">
+<div class="slabel"><span class="snum">1</span>loans — countdown + milestones</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#faf8f2;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="padding:64px 24px 0;animation:riseIn .5s ease both">
+    <div style="font-size:26px;font-weight:900;color:#3d3a34">loans 💪</div>
+    <div style="font-size:13.5px;font-weight:600;color:#a8a29a;margin-top:2px">₹18,200 to go — closer every month</div>
+  </div>
+  <div style="margin:18px 22px 0;padding:22px;border-radius:28px;background:linear-gradient(135deg,#c9b8f0,#9d8ce0);position:relative;overflow:hidden;animation:riseIn .5s .1s ease both">
+    <div style="position:absolute;top:-30px;right:-30px;width:140px;height:140px;border-radius:70px;background:rgba(255,255,255,.15);animation:floaty 8s ease-in-out infinite"></div>
+    <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,.8);position:relative">📱 iPhone loan · debt-free in</div>
+    <div style="display:flex;gap:10px;margin-top:12px;position:relative">
+      <div style="flex:1;padding:12px 0;border-radius:18px;background:rgba(255,255,255,.2);text-align:center"><div style="font-size:26px;font-weight:900;color:#fff">4</div><div style="font-size:10.5px;font-weight:800;color:rgba(255,255,255,.75)">months</div></div>
+      <div style="flex:1;padding:12px 0;border-radius:18px;background:rgba(255,255,255,.2);text-align:center"><div style="font-size:26px;font-weight:900;color:#fff">27</div><div style="font-size:10.5px;font-weight:800;color:rgba(255,255,255,.75)">days</div></div>
+      <div style="flex:1;padding:12px 0;border-radius:18px;background:rgba(255,255,255,.2);text-align:center"><div style="font-size:26px;font-weight:900;color:#fff">2</div><div style="font-size:10.5px;font-weight:800;color:rgba(255,255,255,.75)">EMIs left</div></div>
+    </div>
+    <div style="font-size:12px;font-weight:800;color:#fff;margin-top:14px;position:relative">pay ₹2,000 extra this month → free 24 days sooner ⚡</div>
+  </div>
+  <div style="margin:18px 22px 0;animation:riseIn .5s .2s ease both">
+    <div style="font-size:15px;font-weight:800;color:#3d3a34;margin-bottom:12px">milestones</div>
+    <div style="display:flex;gap:14px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:center"><div style="width:30px;height:30px;border-radius:15px;background:#dff0e4;display:flex;align-items:center;justify-content:center;font-size:14px">✓</div><div style="width:3px;height:26px;background:#dff0e4"></div></div>
+      <div style="padding-top:4px"><span style="font-size:13.5px;font-weight:800;color:#3d3a34">halfway there</span> <span style="font-size:12px;font-weight:700;color:#b0aaa0">· mar · 🎊 confetti moment</span></div>
+    </div>
+    <div style="display:flex;gap:14px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:center"><div style="width:30px;height:30px;border-radius:15px;background:#dff0e4;display:flex;align-items:center;justify-content:center;font-size:14px">✓</div><div style="width:3px;height:26px;background:#ece7dc"></div></div>
+      <div style="padding-top:4px"><span style="font-size:13.5px;font-weight:800;color:#3d3a34">75% paid off</span> <span style="font-size:12px;font-weight:700;color:#b0aaa0">· jun · you didn't miss once</span></div>
+    </div>
+    <div style="display:flex;gap:14px;align-items:flex-start">
+      <div style="display:flex;flex-direction:column;align-items:center"><div style="width:30px;height:30px;border-radius:15px;border:2.5px dashed #c9b8f0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;font-size:13px;animation:bobble 2.6s ease-in-out infinite">🏁</div></div>
+      <div style="padding-top:4px"><span style="font-size:13.5px;font-weight:800;color:#9d8ce0">last EMI</span> <span style="font-size:12px;font-weight:700;color:#b0aaa0">· nov 30 · big celebration waiting 🎉</span></div>
+    </div>
+  </div>
+  <div style="margin:16px 22px 0;padding:14px 18px;border-radius:22px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05);display:flex;align-items:center;gap:12px;animation:riseIn .5s .3s ease both">
+    <span style="font-size:22px;animation:wiggle 2.4s ease-in-out infinite">🔥</span>
+    <span style="flex:1;font-size:13px;font-weight:700;color:#7d7458"><b style="color:#3d3a34">12-day streak</b> under budget — streak days chip at your loan faster</span>
+  </div>
+  <div style="flex:1"></div>
+  <div style="margin:0 22px 30px;height:56px;border-radius:28px;background:linear-gradient(135deg,#8fd4ac,#5fae7d);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;box-shadow:0 8px 24px rgba(95,174,125,.35);animation:pulse 2.8s ease-in-out infinite">pay this month's EMI · ₹9,100</div>
+</div>
+</x-import>
+<ul class="notes">
+<li>countdown in months/days/EMIs — three ways to feel progress</li>
+<li>"₹2,000 extra → 24 days sooner" makes prepayment tangible</li>
+</ul>
+</div>
+
+<div class="arr"><span class="trig">tap pay EMI</span><span class="aline">⟶</span></div>
+
+<div class="shot">
+<div class="slabel"><span class="snum">2</span>celebration — full screen, ~2.5s</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:linear-gradient(170deg,#e9e3f8,#dff0e4);font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="position:absolute;top:0;left:8%;width:10px;height:16px;border-radius:3px;background:#9d8ce0;animation:confFall 2.8s .1s linear infinite"></div>
+  <div style="position:absolute;top:0;left:22%;width:9px;height:9px;border-radius:50%;background:#e88f5e;animation:confFall 3.4s .5s linear infinite"></div>
+  <div style="position:absolute;top:0;left:36%;width:11px;height:14px;border-radius:3px;background:#5fae7d;animation:confFall 2.6s .9s linear infinite"></div>
+  <div style="position:absolute;top:0;left:52%;width:8px;height:8px;border-radius:50%;background:#e8a8be;animation:confFall 3.1s .3s linear infinite"></div>
+  <div style="position:absolute;top:0;left:66%;width:10px;height:15px;border-radius:3px;background:#e8cf7a;animation:confFall 2.9s .7s linear infinite"></div>
+  <div style="position:absolute;top:0;left:80%;width:9px;height:9px;border-radius:50%;background:#9d8ce0;animation:confFall 3.3s 1.1s linear infinite"></div>
+  <div style="position:absolute;top:0;left:92%;width:10px;height:13px;border-radius:3px;background:#8fd4ac;animation:confFall 2.7s .2s linear infinite"></div>
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0 34px;text-align:center;position:relative">
+    <div style="font-size:82px;animation:popIn .7s .2s cubic-bezier(.2,1.6,.4,1) both">🎉</div>
+    <div style="font-size:32px;font-weight:900;color:#3d3a34;margin-top:18px;line-height:1.2;animation:riseIn .6s .4s ease both">EMI #8 done,<br>Maya!</div>
+    <div style="font-size:15px;font-weight:700;color:#7d7458;margin-top:12px;animation:riseIn .6s .55s ease both">only <b style="color:#9d8ce0">1 EMI</b> left on your iPhone</div>
+    <div style="margin-top:26px;padding:16px 22px;border-radius:24px;background:rgba(255,255,255,.75);backdrop-filter:blur(8px);animation:popIn .6s .7s ease both">
+      <div style="font-size:12px;font-weight:800;color:#a8a29a;letter-spacing:.4px">DEBT-FREE DAY MOVED</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:6px;justify-content:center">
+        <span style="font-size:16px;font-weight:800;color:#b0aaa0;text-decoration:line-through">dec 24</span>
+        <span style="font-size:18px">→</span>
+        <span style="font-size:22px;font-weight:900;color:#5fae7d">nov 30 🏁</span>
+      </div>
+    </div>
+    <div style="font-size:13px;font-weight:700;color:#a8a29a;margin-top:22px;animation:riseIn .6s .85s ease both">8 EMIs, zero missed. that's rare. 🌟</div>
+  </div>
+  <div style="margin:0 26px 40px;height:56px;border-radius:28px;background:#3d3a34;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900;color:#fff;position:relative;animation:riseIn .6s 1s ease both">share the win ↗ · or tap anywhere to close</div>
+</div>
+</x-import>
+<ul class="notes">
+<li>confetti + heavy haptic burst; auto-dismiss after 2.5s or tap-through</li>
+<li>the payoff-date shift (dec 24 → nov 30) is the emotional centerpiece</li>
+<li>shareable card (no amounts shown when shared — only "8/9 EMIs 🎉")</li>
+</ul>
+</div>
+
+</div>
+<div class="ux" style="margin-top:22px">UX rationale: variable rewards — small confetti for streaks, medium for milestones, full-screen only for EMIs and jar completions, so celebrations never wear out. Copy always credits the user ("zero missed"), never the app.</div>
+</section>
+
+<!-- ═══════════════ FLOW 6 · MONTHLY INSIGHTS ═══════════════ -->
+<section class="flow" id="f6">
+<div class="fhd"><a class="fid" href="#f6">F6</a><span class="fname">Monthly overview — analysis lives here, not on Home</span></div>
+<div class="row" style="gap:28px">
+
+<div class="shot">
+<div class="slabel"><span class="snum">1</span>insights (tab 3)</div>
+<x-import component-from-global-scope="IOSDevice" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#faf8f2;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="padding:64px 24px 0;display:flex;justify-content:space-between;align-items:center;animation:riseIn .5s ease both">
+    <div style="font-size:26px;font-weight:900;color:#3d3a34">july 📊</div>
+    <div style="display:flex;gap:6px;align-items:center;padding:6px 12px;border-radius:16px;background:#f0ecdc;font-size:12px;font-weight:800;color:#7d7458">‹ jun · jul · aug ›</div>
+  </div>
+  <div style="display:flex;gap:12px;margin:18px 22px 0;animation:riseIn .5s .1s ease both">
+    <div style="flex:1;padding:14px;border-radius:22px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)"><div style="font-size:11px;font-weight:800;color:#a8a29a">OPENED WITH</div><div style="font-size:19px;font-weight:900;color:#3d3a34;margin-top:2px">₹50,000</div></div>
+    <div style="flex:1;padding:14px;border-radius:22px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)"><div style="font-size:11px;font-weight:800;color:#a8a29a">ADDED</div><div style="font-size:19px;font-weight:900;color:#5fae7d;margin-top:2px">+₹2,500</div></div>
+    <div style="flex:1;padding:14px;border-radius:22px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05)"><div style="font-size:11px;font-weight:800;color:#a8a29a">SPENT</div><div style="font-size:19px;font-weight:900;color:#e88f5e;margin-top:2px">−₹8,120</div></div>
+  </div>
+  <div style="margin:18px 22px 0;padding:18px;border-radius:26px;background:#fff;box-shadow:0 1px 4px rgba(61,58,52,.05);animation:riseIn .5s .2s ease both">
+    <div style="font-size:14px;font-weight:800;color:#3d3a34;margin-bottom:14px">where it went</div>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800"><span style="color:#3d3a34">🍔 food</span><span style="color:#7d7458">₹3,240</span></div><div style="height:9px;border-radius:5px;background:#f5f2ea;margin-top:5px;overflow:hidden"><div style="height:100%;width:80%;border-radius:5px;background:#e8cf7a;animation:fillBar 1.2s .4s ease both"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800"><span style="color:#3d3a34">🧋 treats</span><span style="color:#7d7458">₹1,880</span></div><div style="height:9px;border-radius:5px;background:#f5f2ea;margin-top:5px;overflow:hidden"><div style="height:100%;width:46%;border-radius:5px;background:#e8a8be;animation:fillBar 1.2s .5s ease both"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800"><span style="color:#3d3a34">🛍️ shopping</span><span style="color:#7d7458">₹1,560</span></div><div style="height:9px;border-radius:5px;background:#f5f2ea;margin-top:5px;overflow:hidden"><div style="height:100%;width:38%;border-radius:5px;background:#8fd4ac;animation:fillBar 1.2s .6s ease both"></div></div></div>
+      <div><div style="display:flex;justify-content:space-between;font-size:12.5px;font-weight:800"><span style="color:#3d3a34">🚇 transit</span><span style="color:#7d7458">₹1,440</span></div><div style="height:9px;border-radius:5px;background:#f5f2ea;margin-top:5px;overflow:hidden"><div style="height:100%;width:35%;border-radius:5px;background:#a8c8e8;animation:fillBar 1.2s .7s ease both"></div></div></div>
+    </div>
+  </div>
+  <div style="margin:16px 22px 0;padding:16px 18px;border-radius:24px;background:#e9e3f8;display:flex;gap:12px;align-items:center;animation:riseIn .5s .3s ease both">
+    <span style="font-size:24px;animation:bobble 3s ease-in-out infinite">🌤️</span>
+    <span style="font-size:12.5px;font-weight:700;color:#544a78;line-height:1.45">you spent <b>18% less on treats</b> than june. that's ₹410 that could top up a jar. <b style="text-decoration:underline">move it →</b></span>
+  </div>
+  <div style="flex:1"></div>
+  <div style="display:flex;align-items:center;justify-content:space-around;padding:10px 28px 14px">
+    <div style="font-size:22px;opacity:.35">🏠</div>
+    <div style="font-size:22px;opacity:.35">🫙</div>
+    <div style="width:58px;height:58px;border-radius:29px;background:linear-gradient(135deg,#b3a2e8,#9d8ce0);display:flex;align-items:center;justify-content:center;color:#fff;font-size:26px;font-weight:800;margin-top:-24px;animation:pulse 2.6s ease-in-out infinite">+</div>
+    <div style="font-size:22px">📊</div>
+    <div style="font-size:22px;opacity:.35">🙂</div>
+  </div>
+</div>
+</x-import>
+<ul class="notes">
+<li>category bars tap → filtered transaction list for that category</li>
+<li>every insight ends in an action ("move it →" tops up a jar in one tap)</li>
+<li>comparisons are always vs. the user's own last month — never vs. others</li>
+</ul>
+</div>
+
+</div>
+</section>
+<!-- ═══════════════ FLOW 7 · WIDGETS ═══════════════ -->
+<section class="flow" id="f7">
+<div class="fhd"><a class="fid" href="#f7">F7</a><span class="fname">Widgets — log a spend without opening the app</span></div>
+<p class="fdesc">iOS 17+ interactive widget. The whole flow happens ON the home screen: tap category → in-widget amount pad → done. The app never opens; the deep-link into the full keypad (F3) is the fallback for notes or custom categories.</p>
+<div class="row" style="align-items:center">
+
+<div class="shot" style="width:370px">
+<div class="slabel"><span class="snum">1</span>medium widget — resting</div>
+<div style="width:338px;height:158px;border-radius:32px;background:#faf8f2;box-shadow:0 10px 30px rgba(74,68,88,.18);padding:16px 18px;box-sizing:border-box;display:flex;flex-direction:column;font-family:'Nunito',sans-serif">
+  <div style="display:flex;justify-content:space-between;align-items:baseline">
+    <div style="font-size:10.5px;font-weight:800;color:#a8a29a;letter-spacing:.3px">TAP TO LOG A SPEND</div>
+    <div style="font-size:11px;font-weight:800;color:#3d3a34">today −₹640</div>
+  </div>
+  <div style="display:flex;gap:9px;margin-top:12px">
+    <div style="flex:1;height:64px;border-radius:20px;background:#fdeff4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:20px">🧋</span><span style="font-size:10px;font-weight:800;color:#8a6b76">treats</span></div>
+    <div style="flex:1;height:64px;border-radius:20px;background:#f0ecdc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:20px">🍔</span><span style="font-size:10px;font-weight:800;color:#7d7458">food</span></div>
+    <div style="flex:1;height:64px;border-radius:20px;background:#e9f3fb;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:20px">🚇</span><span style="font-size:10px;font-weight:800;color:#5a7186">transit</span></div>
+    <div style="flex:1;height:64px;border-radius:20px;background:#dff0e4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px"><span style="font-size:20px">🛍️</span><span style="font-size:10px;font-weight:800;color:#3d5c48">shopping</span></div>
+  </div>
+  <div style="font-size:10.5px;font-weight:700;color:#b0aaa0;margin-top:10px;text-align:center">running total keeps you honest at a glance</div>
+</div>
+<ul class="notes">
+<li>4 slots = user's top categories, auto-ranked by usage</li>
+<li>long-press widget → jump straight into full app keypad (F3)</li>
+</ul>
+</div>
+
+<div class="arr" style="margin-top:0"><span class="trig">tap 🧋 treats</span><span class="aline">⟶</span></div>
+
+<div class="shot" style="width:370px">
+<div class="slabel"><span class="snum">2</span>amount pad — in the widget</div>
+<div style="width:338px;height:158px;border-radius:32px;background:#3d3a34;box-shadow:0 10px 30px rgba(74,68,88,.28);padding:14px 16px;box-sizing:border-box;display:flex;font-family:'Nunito',sans-serif;gap:14px;animation:popIn .4s ease both">
+  <div style="display:flex;flex-direction:column;justify-content:center;flex:1">
+    <div style="font-size:10.5px;font-weight:800;color:#a8a29a">🧋 TREATS</div>
+    <div style="font-size:30px;font-weight:900;color:#fff;letter-spacing:-.5px;margin-top:4px">₹180<span style="color:#c9b8f0;animation:wiggle 1s ease-in-out infinite;display:inline-block">|</span></div>
+    <div style="margin-top:10px;height:34px;border-radius:17px;background:linear-gradient(135deg,#b3a2e8,#9d8ce0);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#fff">done ✓</div>
+  </div>
+  <div style="display:grid;grid-template-columns:repeat(3,34px);grid-auto-rows:28px;gap:4px;align-self:center">
+    <div style="border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff">1</div>
+    <div style="border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff">2</div>
+    <div style="border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff">3</div>
+    <div style="border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff">4</div>
+    <div style="border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff">5</div>
+    <div style="border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff">6</div>
+    <div style="border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff">7</div>
+    <div style="border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff">8</div>
+    <div style="border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff">9</div>
+    <div style="border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#7d7468">.</div>
+    <div style="border-radius:9px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff">0</div>
+    <div style="border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;color:#7d7468">⌫</div>
+  </div>
+</div>
+<ul class="notes">
+<li>widget flips to dark = "input mode"; category is already chosen</li>
+<li>done = one tap; auto-cancels back to resting after 10s idle</li>
+</ul>
+</div>
+
+<div class="arr" style="margin-top:0"><span class="trig">tap done</span><span class="aline">⟶</span></div>
+
+<div class="shot" style="width:370px">
+<div class="slabel"><span class="snum">3</span>logged — confirms, then resets</div>
+<div style="width:338px;height:158px;border-radius:32px;background:#faf8f2;box-shadow:0 10px 30px rgba(74,68,88,.18);padding:16px 18px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Nunito',sans-serif;position:relative;overflow:hidden">
+  <div style="position:absolute;top:0;left:20%;width:8px;height:12px;border-radius:3px;background:#e8a8be;animation:confFall 2.4s .1s linear infinite"></div>
+  <div style="position:absolute;top:0;left:55%;width:7px;height:7px;border-radius:50%;background:#9d8ce0;animation:confFall 2.8s .4s linear infinite"></div>
+  <div style="position:absolute;top:0;left:78%;width:8px;height:11px;border-radius:3px;background:#8fd4ac;animation:confFall 2.5s .7s linear infinite"></div>
+  <div style="font-size:30px;animation:popIn .5s .1s cubic-bezier(.2,1.6,.4,1) both">🧋</div>
+  <div style="font-size:15px;font-weight:900;color:#3d3a34;margin-top:6px;animation:riseIn .5s .25s ease both">−₹180 logged ✓</div>
+  <div style="font-size:11px;font-weight:700;color:#b0aaa0;margin-top:4px;animation:riseIn .5s .35s ease both">today −₹820 · ₹807 left · streak safe 🔥</div>
+</div>
+<ul class="notes">
+<li>micro-confetti + updated running total; resets to state ① after 1.5s</li>
+<li>small widget &amp; lock-screen circle deep-link into F3 with keypad open</li>
+</ul>
+</div>
+
+</div>
+<div class="ux" style="margin-top:22px">UX rationale: friction is the #1 killer of expense tracking. The widget makes the median log ~2 seconds at the moment of spending. Anything needing more (note, custom category, photo) gracefully escalates to the in-app sheet (F3).</div>
+</section>
+
+<!-- ═══════════════ FLOW 8 · DARK MODE ═══════════════ -->
+<section class="flow" id="f8">
+<div class="fhd"><a class="fid" href="#f8">F8</a><span class="fname">Dark mode — same layout, midnight palette</span></div>
+<p class="fdesc">Follows system setting; manual override in profile. Token swap only — no layout changes: cream→#17141f, card white→#221d2e, ink→#f2eefc; pastels keep hue, gain glow. Devs: theme as semantic tokens (bg / surface / ink / accent), not hard-coded hex.</p>
+<div class="row" style="gap:28px">
+
+<div class="shot">
+<div class="slabel"><span class="snum">·</span>home — dark</div>
+<x-import component-from-global-scope="IOSDevice" dark="{{ true }}" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#17141f;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="position:absolute;top:-80px;left:50%;margin-left:-140px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(179,162,232,.25),transparent 70%);animation:floaty 11s ease-in-out infinite"></div>
+  <div style="padding:64px 24px 0;display:flex;justify-content:space-between;align-items:center;position:relative;animation:riseIn .6s ease both">
+    <div>
+      <div style="font-size:14px;font-weight:600;color:#7d768f">good evening 🌙</div>
+      <div style="font-size:22px;font-weight:800;color:#f2eefc">Maya</div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <div style="padding:6px 12px;border-radius:16px;background:rgba(179,162,232,.14);font-size:12px;font-weight:800;color:#c9b8f0">₹ ▾</div>
+      <div style="width:44px;height:44px;border-radius:22px;background:#2a2438;display:flex;align-items:center;justify-content:center;font-size:20px">🌸</div>
+    </div>
+  </div>
+  <div style="margin:18px 20px 0;padding:26px 24px;border-radius:32px;background:linear-gradient(135deg,#4a3d6e 0%,#5a4a85 55%,#6a58a0 100%);position:relative;overflow:hidden;animation:riseIn .6s .1s ease both">
+    <div style="position:absolute;top:-30px;right:-20px;width:120px;height:120px;border-radius:60px;background:rgba(255,255,255,.08);animation:floaty 7s ease-in-out infinite"></div>
+    <div style="font-size:13px;font-weight:700;color:rgba(255,255,255,.6);letter-spacing:.4px;position:relative">balance this month</div>
+    <div style="font-size:44px;font-weight:900;color:#fff;margin-top:4px;position:relative;letter-spacing:-1px">₹42,318</div>
+    <div style="display:flex;gap:8px;margin-top:14px;position:relative">
+      <div style="padding:7px 14px;border-radius:16px;background:rgba(255,255,255,.12);font-size:12.5px;font-weight:700;color:#fff">↓ spent ₹8,120</div>
+      <div style="padding:7px 14px;border-radius:16px;background:rgba(255,255,255,.12);font-size:12.5px;font-weight:700;color:#fff">↑ added ₹50,000</div>
+    </div>
+  </div>
+  <div style="display:flex;gap:12px;margin:16px 20px 0;animation:riseIn .6s .2s ease both">
+    <div style="flex:1;padding:16px;border-radius:24px;background:#1e2a24;border:1px solid rgba(143,212,172,.18)">
+      <div style="font-size:20px;animation:bobble 3s ease-in-out infinite">🏝️</div>
+      <div style="font-size:13px;font-weight:800;color:#c8e8d4;margin-top:6px">Goa jar</div>
+      <div style="height:7px;border-radius:4px;background:rgba(143,212,172,.14);margin-top:8px;overflow:hidden"><div style="height:100%;width:64%;border-radius:4px;background:#8fd4ac;animation:fillBar 1.2s .5s ease both"></div></div>
+      <div style="font-size:11.5px;font-weight:700;color:#7fa48c;margin-top:6px">₹16k / ₹25k</div>
+    </div>
+    <div style="flex:1;padding:16px;border-radius:24px;background:#2b2019;border:1px solid rgba(247,201,171,.18)">
+      <div style="font-size:20px;animation:bobble 3s .4s ease-in-out infinite">📱</div>
+      <div style="font-size:13px;font-weight:800;color:#f5d9c4;margin-top:6px">iPhone loan</div>
+      <div style="height:7px;border-radius:4px;background:rgba(247,201,171,.14);margin-top:8px;overflow:hidden"><div style="height:100%;width:78%;border-radius:4px;background:#f7c9ab;animation:fillBar 1.2s .6s ease both"></div></div>
+      <div style="font-size:11.5px;font-weight:700;color:#bd9a80;margin-top:6px">78% paid 🎉</div>
+    </div>
+  </div>
+  <div style="flex:1;margin:18px 20px 0;animation:riseIn .6s .3s ease both">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div style="font-size:15px;font-weight:800;color:#f2eefc">today</div>
+      <div style="font-size:12px;font-weight:700;color:#7d768f">−₹640</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px">
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:#221d2e">
+        <div style="width:40px;height:40px;border-radius:14px;background:#2e2333;display:flex;align-items:center;justify-content:center;font-size:18px">🧋</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:800;color:#f2eefc">boba run</div><div style="font-size:11.5px;font-weight:600;color:#7d768f">treats · 2:14 pm</div></div>
+        <div style="font-size:14px;font-weight:800;color:#f2eefc">−₹180</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:20px;background:#221d2e">
+        <div style="width:40px;height:40px;border-radius:14px;background:#1f2733;display:flex;align-items:center;justify-content:center;font-size:18px">🚇</div>
+        <div style="flex:1"><div style="font-size:14px;font-weight:800;color:#f2eefc">metro</div><div style="font-size:11.5px;font-weight:600;color:#7d768f">transit · 9:02 am</div></div>
+        <div style="font-size:14px;font-weight:800;color:#f2eefc">−₹60</div>
+      </div>
+    </div>
+  </div>
+  <div style="display:flex;align-items:center;justify-content:space-around;padding:10px 28px 14px;position:relative">
+    <div style="font-size:22px">🏠</div>
+    <div style="font-size:22px;opacity:.3">🫙</div>
+    <div style="width:58px;height:58px;border-radius:29px;background:linear-gradient(135deg,#c9b8f0,#9d8ce0);display:flex;align-items:center;justify-content:center;color:#17141f;font-size:26px;font-weight:900;margin-top:-24px;animation:pulse 2.6s ease-in-out infinite">+</div>
+    <div style="font-size:22px;opacity:.3">📊</div>
+    <div style="font-size:22px;opacity:.3">🙂</div>
+  </div>
+</div>
+</x-import>
+</div>
+
+<div class="shot">
+<div class="slabel"><span class="snum">·</span>add spend — dark</div>
+<x-import component-from-global-scope="IOSDevice" dark="{{ true }}" from="./ios-frame.jsx" hint-size="393px,852px">
+<div style="height:100%;display:flex;flex-direction:column;background:#17141f;font-family:'Nunito',sans-serif;overflow:hidden;position:relative">
+  <div style="padding:64px 24px 0;display:flex;justify-content:space-between;align-items:center;animation:riseIn .5s ease both">
+    <div style="width:38px;height:38px;border-radius:19px;background:#221d2e;display:flex;align-items:center;justify-content:center;font-size:16px;color:#9a92ab">✕</div>
+    <div style="font-size:16px;font-weight:800;color:#f2eefc">new spend</div>
+    <div style="width:38px"></div>
+  </div>
+  <div style="text-align:center;margin-top:26px;animation:riseIn .5s .1s ease both">
+    <div style="font-size:13px;font-weight:700;color:#7d768f">₹987 left in today's budget</div>
+    <div style="font-size:58px;font-weight:900;color:#f2eefc;letter-spacing:-2px;margin-top:6px">₹180<span style="animation:wiggle 1s ease-in-out infinite;display:inline-block;color:#c9b8f0">|</span></div>
+  </div>
+  <div style="display:flex;gap:9px;justify-content:center;margin-top:22px;padding:0 22px;flex-wrap:wrap;animation:riseIn .5s .2s ease both">
+    <div style="padding:10px 16px;border-radius:20px;background:#2e2333;border:2px solid #e8a8be;display:flex;gap:6px;align-items:center"><span style="font-size:16px">🧋</span><span style="font-size:13px;font-weight:800;color:#f0c8d4">treats</span></div>
+    <div style="padding:10px 16px;border-radius:20px;background:#221d2e;display:flex;gap:6px;align-items:center;opacity:.6"><span style="font-size:16px">🍔</span><span style="font-size:13px;font-weight:800;color:#c8c2b3">food</span></div>
+    <div style="padding:10px 16px;border-radius:20px;background:#221d2e;display:flex;gap:6px;align-items:center;opacity:.6"><span style="font-size:16px">🚇</span><span style="font-size:13px;font-weight:800;color:#a8c0d5">transit</span></div>
+    <div style="padding:10px 16px;border-radius:20px;background:#221d2e;display:flex;gap:6px;align-items:center;opacity:.6"><span style="font-size:16px">🛍️</span><span style="font-size:13px;font-weight:800;color:#a8d0b8">shopping</span></div>
+    <div style="padding:10px 16px;border-radius:20px;background:#221d2e;display:flex;gap:6px;align-items:center;opacity:.6"><span style="font-size:16px">✨</span><span style="font-size:13px;font-weight:800;color:#c0b4e0">other</span></div>
+  </div>
+  <div style="margin:18px 22px 0;padding:12px 16px;border-radius:18px;background:#221d2e;font-size:13.5px;font-weight:600;color:#7d768f;animation:riseIn .5s .3s ease both">add a note… "boba w/ priya"</div>
+  <div style="flex:1"></div>
+  <div style="padding:0 26px;animation:riseIn .5s .35s ease both">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center">
+      <div style="padding:15px;font-size:22px;font-weight:800;color:#f2eefc">1</div><div style="padding:15px;font-size:22px;font-weight:800;color:#f2eefc">2</div><div style="padding:15px;font-size:22px;font-weight:800;color:#f2eefc">3</div>
+      <div style="padding:15px;font-size:22px;font-weight:800;color:#f2eefc">4</div><div style="padding:15px;font-size:22px;font-weight:800;color:#f2eefc">5</div><div style="padding:15px;font-size:22px;font-weight:800;color:#f2eefc">6</div>
+      <div style="padding:15px;font-size:22px;font-weight:800;color:#f2eefc">7</div><div style="padding:15px;font-size:22px;font-weight:800;color:#f2eefc">8</div><div style="padding:15px;font-size:22px;font-weight:800;color:#f2eefc">9</div>
+      <div style="padding:15px;font-size:22px;font-weight:800;color:#7d768f">.</div><div style="padding:15px;font-size:22px;font-weight:800;color:#f2eefc">0</div><div style="padding:15px;font-size:20px;font-weight:800;color:#7d768f">⌫</div>
+    </div>
+  </div>
+  <div style="margin:8px 22px 30px;height:58px;border-radius:29px;background:linear-gradient(135deg,#c9b8f0,#9d8ce0);display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#17141f;box-shadow:0 8px 24px rgba(157,140,224,.35);animation:pulse 2.6s ease-in-out infinite">save it ✓</div>
+</div>
+</x-import>
+</div>
+
+</div>
+</section>
+
+<div style="padding:36px 56px 60px;font:600 13px/1.7 system-ui,sans-serif;color:rgba(0,0,0,.5);max-width:860px">
+<b style="color:#3d3a34">handoff notes for devs</b> — motion: all entrances are 500–600ms springs, staggered 100ms per element; progress bars animate on first appearance only. Haptics: soft pop on save, medium on milestone, heavy burst on EMI celebration. Currency: single global setting (profile), symbol + formatting swap everywhere including widgets. Numbers count up/down over 600ms whenever they change. All touch targets ≥44px. Streak logic counts <i>days logged</i>, not days under budget, so tracking survives expensive days.
+</div></x-dc>
+</body>
+</html>
+

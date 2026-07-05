@@ -1,0 +1,62 @@
+name: Flowo
+options:
+  bundleIdPrefix: com.umorjyoti
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CODE_SIGN_STYLE: Automatic
+    CURRENT_PROJECT_VERSION: 1
+    MARKETING_VERSION: 0.1.0
+
+targets:
+  Flowo:
+    type: application
+    platform: iOS
+    sources:
+      - path: Flowo
+    entitlements:
+      path: Flowo/Flowo.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.umorjyoti.flowo
+    info:
+      path: Flowo/Info.plist
+      properties:
+        CFBundleDisplayName: Flowo
+        UILaunchScreen:
+          UIColorName: LaunchBackground
+        UIAppFonts:
+          - Nunito.ttf
+        ITSAppUsesNonExemptEncryption: false
+        NSFaceIDUsageDescription: Unlock Flowo with Face ID.
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+    dependencies:
+      - target: FlowoWidgets
+        embed: true
+
+  FlowoWidgets:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: FlowoWidgets
+      - path: Flowo/Models
+      - path: Flowo/Support
+      - path: Flowo/Resources/Fonts
+    entitlements:
+      path: FlowoWidgets/FlowoWidgets.entitlements
+      properties:
+        com.apple.security.application-groups:
+          - group.com.umorjyoti.flowo
+    info:
+      path: FlowoWidgets/Info.plist
+      properties:
+        CFBundleDisplayName: Flowo Widgets
+        UIAppFonts:
+          - Nunito.ttf
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
