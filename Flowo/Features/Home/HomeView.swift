@@ -15,6 +15,8 @@ struct HomeView: View {
     private var loans: [Loan]
     @Query(filter: #Predicate<SpendCategory> { $0.deletedAt == nil }, sort: \SpendCategory.sortOrder)
     private var categories: [SpendCategory]
+    @Query(filter: #Predicate<Investment> { $0.deletedAt == nil })
+    private var investments: [Investment]
 
     @State private var flipped = false
     @State private var categoryTarget: Txn?
@@ -33,9 +35,7 @@ struct HomeView: View {
         List {
             header.riseIn(0).plainRow()
             heroCard.riseIn(0.1).plainRow()
-            if topJar != nil || topLoan != nil {
-                miniRow.riseIn(0.2).plainRow()
-            }
+            miniRow.riseIn(0.2).plainRow()
 
             todayHeader.riseIn(0.3).plainRow()
             if todays.isEmpty {
@@ -86,12 +86,9 @@ struct HomeView: View {
     private var header: some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading, spacing: 2) {
-                if settings.userName.isEmpty {
-                    Text(greeting).nunito(22, .heavy).foregroundStyle(Palette.ink)
-                } else {
-                    Text(greeting).nunito(14, .semibold).foregroundStyle(Palette.inkSoft)
-                    Text(settings.userName).nunito(22, .heavy).foregroundStyle(Palette.ink)
-                }
+                QuoteTicker(greeting: greeting)
+                Text(settings.userName.isEmpty ? "hey there" : settings.userName)
+                    .nunito(22, .heavy).foregroundStyle(Palette.ink)
             }
             Spacer()
             HStack(spacing: 8) {
@@ -198,15 +195,112 @@ struct HomeView: View {
             .background(.white.opacity(0.22), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
     }
 
-    // MARK: mini-cards (jar + loan)
+    // MARK: mini-cards (jar + loans / investments + goal — every zone is a door)
 
     private var miniRow: some View {
-        HStack(spacing: 12) {
-            if let jar = topJar { jarCard(jar) }
-            if let loan = topLoan { loanCard(loan) }
+        VStack(spacing: 12) {
+            HStack(spacing: 12) {
+                if let jar = topJar { jarCard(jar) } else { emptyJarCard }
+                if let loan = topLoan { loanCard(loan) } else { emptyLoanCard }
+            }
+            HStack(spacing: 12) {
+                investmentsCard
+                goalCard
+            }
         }
         .padding(.horizontal, 20)
         .padding(.top, 16)
+    }
+
+    private var emptyJarCard: some View {
+        Button {
+            Haptics.selection()
+            AppNav.shared.tab = .jars
+        } label: {
+            miniPrompt(emoji: "🫙", title: "jars", line: "start saving for a dream", tint: Palette.mintTint, text: Palette.mintText)
+        }
+        .buttonStyle(.pressable)
+    }
+
+    private var emptyLoanCard: some View {
+        NavigationLink {
+            LoansView()
+        } label: {
+            miniPrompt(emoji: "💪", title: "loans", line: "nothing owed — track one?", tint: Palette.peachTint, text: Palette.peachText)
+        }
+        .buttonStyle(.pressable)
+    }
+
+    private var investmentsCard: some View {
+        let current = investments.reduce(0) { $0 + $1.currentValue }
+        let invested = investments.reduce(0) { $0 + $1.invested }
+        let gainPct = invested > 0 ? (current - invested) / invested * 100 : 0
+        return NavigationLink {
+            InvestmentsView()
+        } label: {
+            if investments.isEmpty {
+                miniPrompt(emoji: "🌾", title: "investments", line: "plant something", tint: Palette.blueTint, text: Palette.blueText)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("🌾").font(.system(size: 20)).bobble(delay: 0.2)
+                    Text("investments").nunito(13, .heavy).foregroundStyle(Palette.blueText).padding(.top, 6)
+                    Text(Money.compact(current)).nunito(17, .black).foregroundStyle(Palette.blueText).padding(.top, 6)
+                    Text(String(format: "%+.1f%% %@", gainPct, gainPct >= 0 ? "🌱" : "🍂"))
+                        .nunito(11.5, .bold)
+                        .foregroundStyle(gainPct >= 0 ? Palette.mint : Palette.peach)
+                        .padding(.top, 2)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(Palette.blueTint, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
+        }
+        .buttonStyle(.pressable)
+    }
+
+    private var goalCard: some View {
+        let jarsTotal = jars.reduce(0) { $0 + $1.saved }
+        let invTotal = investments.reduce(0) { $0 + $1.currentValue }
+        let netWorth = stats.balance + jarsTotal + invTotal
+        let progress = settings.goalAmount > 0 ? min(netWorth / settings.goalAmount, 1) : 0
+        return NavigationLink {
+            GoalView()
+        } label: {
+            if settings.goalAmount <= 0 {
+                miniPrompt(emoji: "🎯", title: "goal", line: "give money a mission", tint: Palette.lavenderTint, text: Palette.lavenderText)
+            } else {
+                VStack(alignment: .leading, spacing: 0) {
+                    Text("🎯").font(.system(size: 20)).bobble(delay: 0.6)
+                    Text(settings.goalName.isEmpty ? "the goal" : settings.goalName)
+                        .nunito(13, .heavy).foregroundStyle(Palette.lavenderText).lineLimit(1).padding(.top, 6)
+                    AnimatedBar(progress: progress, color: Palette.lavender, track: Palette.lavenderText.opacity(0.15), height: 7)
+                        .padding(.top, 8)
+                    Text("\(Int(progress * 100))% there")
+                        .nunito(11.5, .bold).foregroundStyle(Palette.lavenderSoft).padding(.top, 6)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+                .background(Palette.lavenderTint, in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+            }
+        }
+        .buttonStyle(.pressable)
+    }
+
+    private func miniPrompt(emoji: String, title: String, line: String, tint: Color, text: Color) -> some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text(emoji).font(.system(size: 20)).bobble()
+            Text(title).nunito(13, .heavy).foregroundStyle(text).padding(.top, 6)
+            Text(line).nunito(11.5, .bold).foregroundStyle(text.opacity(0.7))
+                .lineLimit(2).padding(.top, 6)
+        }
+        .frame(maxWidth: .infinity, minHeight: 96, alignment: .topLeading)
+        .padding(16)
+        .background(tint.opacity(0.55), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .overlay {
+            RoundedRectangle(cornerRadius: 24, style: .continuous)
+                .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6]))
+                .foregroundStyle(text.opacity(0.35))
+        }
     }
 
     private func jarCard(_ jar: Jar) -> some View {
@@ -289,14 +383,37 @@ struct HomeView: View {
         )
     }
 
-    // ponytail: no SpendService method for re-categorising, so mutate fields directly + save.
     private func changeCategory(_ txn: Txn, to cat: SpendCategory) {
-        txn.categoryName = cat.name
-        txn.categoryEmoji = cat.emoji
-        txn.categoryColorKey = cat.colorKey
-        txn.updatedAt = .now
-        try? context.save()
+        SpendService.recategorise(txn, to: cat, context: context)
         Haptics.selection()
+    }
+}
+
+// MARK: - Quote ticker (greeting first, then shuffled short finance quotes)
+
+private struct QuoteTicker: View {
+    let greeting: String
+    @State private var items: [String] = []
+    @State private var index = 0
+    private let timer = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        Text(items.isEmpty ? greeting : items[index])
+            .nunito(14, .semibold)
+            .foregroundStyle(Palette.inkSoft)
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            .id(index)
+            .transition(.opacity.combined(with: .move(edge: .top)))
+            .onAppear {
+                guard items.isEmpty else { return }
+                items = [greeting] + QuoteBank.all.shuffled()
+            }
+            .onReceive(timer) { _ in
+                withAnimation(.easeInOut(duration: 0.5)) {
+                    index = (index + 1) % items.count
+                }
+            }
     }
 }
 

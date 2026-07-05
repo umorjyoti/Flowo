@@ -15,6 +15,7 @@ enum FlowoStore {
         Txn.self, SpendCategory.self,
         Jar.self, JarEntry.self,
         Loan.self, EmiPayment.self,
+        Investment.self,
     ])
 
     static func container(inMemory: Bool = false) -> ModelContainer {
@@ -238,6 +239,40 @@ final class Loan {
         }
         return months * 30
     }
+}
+
+// MARK: - Investments
+
+@Model
+final class Investment {
+    @Attribute(.unique) var id: UUID
+    var name: String
+    var emoji: String
+    var kindRaw: String // stocks | mutual fund | gold | fd | crypto | other
+    var invested: Double
+    var currentValue: Double
+    var createdAt: Date
+    var updatedAt: Date
+    var deletedAt: Date?
+
+    init(name: String, emoji: String = "📈", kind: String = "stocks", invested: Double, currentValue: Double? = nil) {
+        self.id = UUID()
+        self.name = name
+        self.emoji = emoji
+        self.kindRaw = kind
+        self.invested = invested
+        self.currentValue = currentValue ?? invested
+        self.createdAt = .now
+        self.updatedAt = .now
+    }
+
+    var gain: Double { currentValue - invested }
+    var gainPercent: Double { invested > 0 ? gain / invested * 100 : 0 }
+
+    static let kinds: [(key: String, emoji: String)] = [
+        ("stocks", "📈"), ("mutual fund", "🪴"), ("gold", "🪙"),
+        ("fd", "🏦"), ("crypto", "🪐"), ("other", "✨"),
+    ]
 }
 
 @Model

@@ -16,6 +16,8 @@ targets:
   Flowo:
     type: application
     platform: iOS
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.umorjyoti.Flowo
     sources:
       - path: Flowo
     entitlements:
@@ -32,6 +34,10 @@ targets:
         UIAppFonts:
           - Nunito.ttf
         ITSAppUsesNonExemptEncryption: false
+        CFBundleURLTypes:
+          - CFBundleURLName: com.umorjyoti.flowo
+            CFBundleURLSchemes:
+              - flowo
         NSFaceIDUsageDescription: Unlock Flowo with Face ID.
         UISupportedInterfaceOrientations:
           - UIInterfaceOrientationPortrait
@@ -42,6 +48,8 @@ targets:
   FlowoWidgets:
     type: app-extension
     platform: iOS
+    settings:
+      PRODUCT_BUNDLE_IDENTIFIER: com.umorjyoti.Flowo.FlowoWidgets
     sources:
       - path: FlowoWidgets
       - path: Flowo/Models

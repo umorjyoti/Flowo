@@ -23,6 +23,9 @@ struct AddSpendSheet: View {
     @State private var amountText = ""
     @State private var note = ""
     @State private var selectedID: UUID?
+    @State private var isIncome = false
+    @State private var date = Date()
+    @State private var showDatePicker = false
 
     private var amount: Double { Double(amountText) ?? 0 }
     private var selected: SpendCategory? { categories.first { $0.id == selectedID } ?? categories.first }
@@ -30,13 +33,18 @@ struct AddSpendSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             topRow.riseIn(0)
-            budgetCue.riseIn(0.05).padding(.top, 26)
+            modeToggle.riseIn(0.03).padding(.top, 16)
+            budgetCue.riseIn(0.05).padding(.top, 14)
             amountView.riseIn(0.05).padding(.top, 6)
-            chips.riseIn(0.15).padding(.top, 22)
-            noteField.riseIn(0.2).padding(.top, 18)
+            if isIncome {
+                Spacer(minLength: 0).frame(height: 22)
+            } else {
+                chips.riseIn(0.15).padding(.top, 22)
+            }
+            noteAndDate.riseIn(0.2).padding(.top, 18)
             Spacer(minLength: 12)
             KeypadView(text: $amountText).riseIn(0.25).padding(.horizontal, 26)
-            GradientCTA(title: "save it ✓") { save() }
+            GradientCTA(title: "save it ✓", mint: isIncome) { save() }
                 .riseIn(0.3)
                 .opacity(amount > 0 ? 1 : 0.5)
                 .padding(.horizontal, 22)
@@ -45,6 +53,7 @@ struct AddSpendSheet: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .background(Palette.bg.ignoresSafeArea())
+        .sheet(isPresented: $showDatePicker) { datePickerSheet }
         .onAppear {
             guard selectedID == nil else { return }
             let recent = txns.max { $0.date < $1.date }?.categoryName
@@ -74,13 +83,41 @@ struct AddSpendSheet: View {
         .padding(.top, 20)
     }
 
+    // MARK: mode toggle (spent | added)
+
+    private var modeToggle: some View {
+        HStack(spacing: 8) {
+            modeChip("spent", income: false)
+            modeChip("added", income: true)
+        }
+    }
+
+    private func modeChip(_ label: String, income: Bool) -> some View {
+        Button {
+            guard isIncome != income else { return }
+            Haptics.selection()
+            withAnimation(.springFast) { isIncome = income }
+        } label: {
+            PillChip(
+                label: label,
+                emoji: income ? "⬆️" : "💸",
+                selected: isIncome == income,
+                selectedTint: income ? Palette.mintTint : Palette.lavenderTint,
+                selectedTextColor: income ? Palette.mintText : Palette.lavenderText
+            )
+        }
+        .buttonStyle(.pressable)
+    }
+
     // MARK: budget cue
 
     private var budgetCue: some View {
         let left = Ledger.leftToday(txns: txns, settings: settings)
-        return Text(left >= 0
-            ? "\(Money.format(left)) left in today's budget"
-            : "\(Money.format(abs(left))) over today — logged is better than lost")
+        return Text(isIncome
+            ? "goes straight into this month's balance 🌱"
+            : left >= 0
+                ? "\(Money.format(left)) left in today's budget"
+                : "\(Money.format(abs(left))) over today — logged is better than lost")
             .nunito(13, .bold)
             .foregroundStyle(Palette.inkFaint)
     }
@@ -133,30 +170,94 @@ struct AddSpendSheet: View {
         .padding(.horizontal, 22)
     }
 
-    // MARK: note
+    // MARK: note + date
 
-    private var noteField: some View {
-        HStack {
-            TextField("", text: $note,
-                      prompt: Text("add a note… \"boba w/ priya\"").foregroundColor(Palette.inkFaint))
-                .nunito(13.5, .semibold)
-                .foregroundStyle(Palette.ink)
-            Spacer(minLength: 0)
+    private var noteAndDate: some View {
+        HStack(spacing: 10) {
+            HStack {
+                TextField("", text: $note,
+                          prompt: Text(isIncome ? "add a note… \"july salary\"" : "add a note… \"boba w/ priya\"")
+                              .foregroundColor(Palette.inkFaint))
+                    .nunito(13.5, .semibold)
+                    .foregroundStyle(Palette.ink)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, 16)
+            .padding(.vertical, 13)
+            .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .shadow(color: Palette.cardShadow, radius: 2, y: 1)
+
+            Button {
+                Haptics.selection()
+                showDatePicker = true
+            } label: {
+                HStack(spacing: 6) {
+                    Text("📅").font(.system(size: 14))
+                    Text(dateLabel).nunito(12.5, .heavy).foregroundStyle(Palette.chipText)
+                }
+                .padding(.horizontal, 14)
+                .padding(.vertical, 13)
+                .background(Palette.chip, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            }
+            .buttonStyle(.pressable)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 13)
-        .background(Palette.surface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .shadow(color: Palette.cardShadow, radius: 2, y: 1)
         .padding(.horizontal, 22)
+    }
+
+    private var dateLabel: String {
+        let cal = Calendar.current
+        if cal.isDateInToday(date) { return "today" }
+        if cal.isDateInYesterday(date) { return "yesterday" }
+        return date.formatted(.dateTime.day().month(.abbreviated)).lowercased()
+    }
+
+    private var datePickerSheet: some View {
+        VStack(spacing: 8) {
+            Text("when was it?").nunito(16, .heavy).foregroundStyle(Palette.ink).padding(.top, 20)
+            DatePicker("", selection: $date, in: ...Date.now, displayedComponents: .date)
+                .datePickerStyle(.graphical)
+                .tint(Palette.lavender)
+                .padding(.horizontal, 16)
+            GradientCTA(title: "done ✓", pulse: false) {
+                Haptics.selection()
+                showDatePicker = false
+            }
+            .padding(.horizontal, 26)
+            .padding(.bottom, 24)
+        }
+        .background(Palette.bg)
+        .presentationDetents([.height(540)])
     }
 
     // MARK: save
 
     private func save() {
-        guard amount > 0, let cat = selected else { return }
+        guard amount > 0 else { return }
+        // Preserve the current time on backdated entries so rows still sort naturally.
+        let stamp = Calendar.current.isDateInToday(date) ? Date.now : date
+
+        if isIncome {
+            let txn = SpendService.logIncome(
+                amount: amount,
+                note: note.trimmingCharacters(in: .whitespaces),
+                date: stamp, context: context
+            )
+            Haptics.soft()
+            dismiss()
+            ToastCenter.shared.show(
+                emoji: "💸",
+                message: "added! +\(Money.format(amount))",
+                accent: "balance topped up 🌱",
+                undo: { SpendService.delete(txn, context: context) }
+            )
+            return
+        }
+
+        guard let cat = selected else { return }
         let txn = SpendService.logSpend(
             amount: amount, category: cat,
             note: note.trimmingCharacters(in: .whitespaces),
+            date: stamp,
             context: context, settings: settings
         )
         Haptics.soft()

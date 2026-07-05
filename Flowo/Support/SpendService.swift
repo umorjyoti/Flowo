@@ -37,8 +37,8 @@ enum SpendService {
     }
 
     @discardableResult
-    static func logIncome(amount: Double, note: String = "", context: ModelContext) -> Txn {
-        let txn = Txn(amount: amount, isIncome: true, categoryName: "added", categoryEmoji: "💸", categoryColorKey: "mint", note: note)
+    static func logIncome(amount: Double, note: String = "", date: Date = .now, context: ModelContext) -> Txn {
+        let txn = Txn(amount: amount, isIncome: true, categoryName: "added", categoryEmoji: "💸", categoryColorKey: "mint", note: note, date: date)
         context.insert(txn)
         try? context.save()
         WidgetCenter.shared.reloadAllTimelines()
@@ -49,6 +49,16 @@ enum SpendService {
     static func delete(_ txn: Txn, context: ModelContext) {
         txn.deletedAt = .now
         txn.updatedAt = .now
+        try? context.save()
+        WidgetCenter.shared.reloadAllTimelines()
+    }
+
+    static func recategorise(_ txn: Txn, to category: SpendCategory, context: ModelContext) {
+        txn.categoryName = category.name
+        txn.categoryEmoji = category.emoji
+        txn.categoryColorKey = category.colorKey
+        txn.updatedAt = .now
+        category.usageCount += 1
         try? context.save()
         WidgetCenter.shared.reloadAllTimelines()
     }

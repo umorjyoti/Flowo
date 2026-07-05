@@ -26,6 +26,11 @@ final class AppSettings {
     /// Highest streak length already rewarded (so each milestone pays out once).
     var lastRewardedStreak: Int { didSet { d.set(lastRewardedStreak, forKey: "lastRewardedStreak") } }
 
+    // Single financial goal (ponytail: settings fields, not a model — one goal at a time).
+    var goalName: String { didSet { d.set(goalName, forKey: "goalName") } }
+    var goalAmount: Double { didSet { d.set(goalAmount, forKey: "goalAmount") } }
+    var goalDate: Date? { didSet { d.set(goalDate?.timeIntervalSince1970 ?? 0, forKey: "goalDate") } }
+
     private init() {
         onboarded = d.bool(forKey: "onboarded")
         currencyCode = d.string(forKey: "currencyCode") ?? "INR"
@@ -39,6 +44,10 @@ final class AppSettings {
         themeOverride = d.string(forKey: "themeOverride") ?? "system"
         appLockEnabled = d.bool(forKey: "appLockEnabled")
         lastRewardedStreak = d.integer(forKey: "lastRewardedStreak")
+        goalName = d.string(forKey: "goalName") ?? ""
+        goalAmount = d.double(forKey: "goalAmount")
+        let g = d.double(forKey: "goalDate")
+        goalDate = g > 0 ? Date(timeIntervalSince1970: g) : nil
     }
 }
 
