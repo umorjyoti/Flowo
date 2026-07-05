@@ -48,7 +48,7 @@ struct JarsWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("your jars 🫙")
+            Text("your jars")
                 .font(Fonts.nunito(12, .black)).foregroundStyle(Palette.ink)
             if entry.snapshot.jars.isEmpty {
                 Text("no jars yet — dream something up ✨")

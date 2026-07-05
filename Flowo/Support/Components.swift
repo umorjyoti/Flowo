@@ -35,6 +35,7 @@ struct EmojiIcon: View {
 struct PillChip: View {
     let label: String
     var emoji: String? = nil
+    var systemImage: String? = nil
     var selected = false
     var tint: Color = Palette.chip
     var selectedTint: Color = Palette.lavenderTint
@@ -44,7 +45,11 @@ struct PillChip: View {
 
     var body: some View {
         HStack(spacing: 6) {
-            if let emoji { Text(emoji).font(.system(size: 16)) }
+            if let systemImage {
+                Image(systemName: systemImage).font(.system(size: 13, weight: .bold))
+            } else if let emoji {
+                Text(emoji).font(.system(size: 16))
+            }
             Text(label).nunito(13, .heavy).lineLimit(1).fixedSize()
         }
         .foregroundStyle(selected ? selectedTextColor : textColor)
@@ -261,7 +266,14 @@ struct ToastView: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            Text(toast.emoji).font(.system(size: 18))
+            // "sf:name" renders an SF Symbol; anything else is an emoji (category/jar identity)
+            if toast.emoji.hasPrefix("sf:") {
+                Image(systemName: String(toast.emoji.dropFirst(3)))
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(.white)
+            } else {
+                Text(toast.emoji).font(.system(size: 18))
+            }
             Text(toast.message)
                 .nunito(13.5, .heavy)
                 .foregroundStyle(.white)

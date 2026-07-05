@@ -86,8 +86,8 @@ struct FlowoTabBar: View {
             tabButton(.jars)
 
             Button(action: onAdd) {
-                Text("+")
-                    .nunito(26, .heavy)
+                Image(systemName: "plus")
+                    .font(.system(size: 22, weight: .bold))
                     .foregroundStyle(Palette.inkInverse)
                     .frame(width: 56, height: 56)
                     .background(Palette.lavenderButtonGradient, in: Circle())

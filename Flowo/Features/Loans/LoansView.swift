@@ -61,7 +61,7 @@ struct LoansView: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("loans 💪").nunito(26, .black).foregroundStyle(Palette.ink)
+                Text("loans").nunito(26, .black).foregroundStyle(Palette.ink)
                 if !loans.isEmpty {
                     Text("\(Money.format(totalRemaining)) to go — closer every month")
                         .nunito(13.5, .semibold).foregroundStyle(Palette.inkSoft)
@@ -85,7 +85,10 @@ struct LoansView: View {
     private var streakCard: some View {
         SoftCard(padding: 14) {
             HStack(spacing: 12) {
-                Text("🔥").font(.system(size: 22)).bobble(period: 2.4)
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(Palette.peach)
+                    .bobble(period: 2.4)
                 (Text("\(streak)-day streak").font(Fonts.nunito(13, .heavy)).foregroundStyle(Palette.ink)
                  + Text(" under budget — streak days chip at your loan faster")
                     .font(Fonts.nunito(13, .semibold)).foregroundStyle(Palette.chipText))
@@ -100,7 +103,10 @@ struct LoansView: View {
 
     private var emptyState: some View {
         VStack(spacing: 16) {
-            Text("📱").font(.system(size: 64)).bobble()
+            Image(systemName: "creditcard.fill")
+                .font(.system(size: 44, weight: .semibold))
+                .foregroundStyle(Palette.peach)
+                .bobble()
             Text("nothing you're paying off — nice.")
                 .nunito(16, .heavy).foregroundStyle(Palette.ink)
             Button { Haptics.soft(); showAddLoan = true } label: {
@@ -230,7 +236,7 @@ private struct LoanCard: View {
                       detail: " · " + [three, "you didn't miss once"].compactMap { $0 }.joined(separator: " · "),
                       completed: loan.percentPaid >= 0.75, final: false),
             Milestone(title: "last EMI",
-                      detail: " · " + LoanDate.short(loan.debtFreeDate) + " · big celebration waiting 🎉",
+                      detail: " · " + LoanDate.short(loan.debtFreeDate) + " · the big one",
                       completed: loan.isPaidOff, final: true),
         ]
     }
@@ -253,7 +259,12 @@ private struct LoanCard: View {
                 Circle().strokeBorder(style: StrokeStyle(lineWidth: 2.5, dash: [4]))
                     .foregroundStyle(Palette.lavenderLight)
                     .frame(width: 30, height: 30)
-                    .overlay(Text("🏁").font(.system(size: 13)).bobble(period: 2.6))
+                    .overlay(
+                        Image(systemName: "flag.checkered")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundStyle(Palette.lavender)
+                            .bobble(period: 2.6)
+                    )
             } else {
                 Circle().fill(m.completed ? Palette.mintTint : Palette.chip)
                     .frame(width: 30, height: 30)
@@ -284,7 +295,7 @@ private struct AddLoanSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("add a loan 📱").nunito(24, .black).foregroundStyle(Palette.ink)
+            Text("add a loan").nunito(24, .black).foregroundStyle(Palette.ink)
                 .padding(.top, 8)
             field("what is it?", "iPhone loan", text: $name, numeric: false)
             field("left to pay", "18,200", text: $remaining, numeric: true)

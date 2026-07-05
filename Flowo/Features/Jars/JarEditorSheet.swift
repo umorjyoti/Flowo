@@ -36,7 +36,7 @@ struct JarEditorSheet: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 22) {
-                Text(jar == nil ? "new jar 🫙" : "edit jar")
+                Text(jar == nil ? "new jar" : "edit jar")
                     .nunito(20, .black).foregroundStyle(Palette.ink)
                     .padding(.top, 8)
 

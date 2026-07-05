@@ -41,7 +41,7 @@ struct InvestmentsView: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 2) {
-                Text("investments 🌾").nunito(26, .black).foregroundStyle(Palette.ink)
+                Text("investments").nunito(26, .black).foregroundStyle(Palette.ink)
                 if !investments.isEmpty {
                     Text("planted \(Money.format(invested)) · growing since")
                         .nunito(13.5, .semibold).foregroundStyle(Palette.inkSoft)
@@ -111,7 +111,10 @@ struct InvestmentsView: View {
 
     private var emptyState: some View {
         VStack(spacing: 16) {
-            Text("🌾").font(.system(size: 64)).bobble()
+            Image(systemName: "chart.line.uptrend.xyaxis")
+                .font(.system(size: 44, weight: .semibold))
+                .foregroundStyle(Palette.mint)
+                .bobble()
             Text("nothing planted yet — money grows where attention goes")
                 .nunito(15, .bold).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center)
@@ -142,7 +145,7 @@ private struct InvestmentSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text(investment == nil ? "new investment 🌾" : "update \(investment!.name)")
+                Text(investment == nil ? "new investment" : "update \(investment!.name)")
                     .nunito(18, .black).foregroundStyle(Palette.ink)
                 Spacer()
                 if investment != nil {
@@ -182,7 +185,7 @@ private struct InvestmentSheet: View {
 
             Spacer()
 
-            GradientCTA(title: investment == nil ? "plant it 🌱" : "save ✓", mint: true, pulse: false) {
+            GradientCTA(title: investment == nil ? "plant it" : "save ✓", mint: true, pulse: false) {
                 save()
             }
             .opacity(canSave ? 1 : 0.5)

@@ -93,8 +93,9 @@ struct OnboardingView: View {
                     .foregroundStyle(Palette.inkFaint)
                     .buttonStyle(.pressable)
             }
-            Text(emoji)
-                .font(.system(size: 40))
+            Image(systemName: emoji)
+                .font(.system(size: 34, weight: .semibold))
+                .foregroundStyle(Palette.lavender)
                 .padding(.top, 36)
                 .bobble()
             Text(title)
@@ -129,7 +130,7 @@ struct OnboardingView: View {
     private var balanceStep: some View {
         VStack(spacing: 0) {
             header(
-                emoji: "☁️",
+                emoji: "cloud.fill",
                 title: "how much are you\nstarting \(monthLong) with?",
                 subcopy: "your opening balance — salary, savings, whatever's in the pot. no judgement, just a starting line."
             )
@@ -173,7 +174,7 @@ struct OnboardingView: View {
 
                 if perDay > 0 {
                     payoffCard(tint: Palette.mintTint, textColor: Palette.mintText) {
-                        Text("that's ~\(Money.format(perDay, code: currency))/day for \(monthLong) 🌱")
+                        Text("that's ~\(Money.format(perDay, code: currency))/day for \(monthLong)")
                     }
                     .padding(.top, 20)
                 }
@@ -211,7 +212,7 @@ struct OnboardingView: View {
     private var loanStep: some View {
         VStack(spacing: 0) {
             header(
-                emoji: "📱",
+                emoji: "creditcard.fill",
                 title: "anything you're\npaying off?",
                 subcopy: "add a loan or EMI and we'll count down to your debt-free day together."
             )
@@ -235,9 +236,9 @@ struct OnboardingView: View {
                 }
                 if let loan = builtLoan {
                     payoffCard(tint: Palette.lavenderTint, textColor: Palette.lavenderText) {
-                        (Text("🏁  at this pace you're debt-free ")
+                        (Text(Image(systemName: "flag.checkered")) + Text("  at this pace you're debt-free ")
                          + Text(shortDate(loan.debtFreeDate)).bold()
-                         + Text(" — \(daysUntil(loan.debtFreeDate)) days. we'll celebrate every EMI 🎉"))
+                         + Text(" — \(daysUntil(loan.debtFreeDate)) days. we'll celebrate every EMI."))
                     }
                 }
             }
@@ -303,7 +304,7 @@ struct OnboardingView: View {
     private var jarStep: some View {
         VStack(spacing: 0) {
             header(
-                emoji: "🫙",
+                emoji: "archivebox.fill",
                 title: "what are you\nsaving for?",
                 subcopy: "make your first jar. spare change and streak rewards will trickle in on their own."
             )
@@ -327,7 +328,7 @@ struct OnboardingView: View {
             }
 
             Spacer(minLength: 12)
-            cta("take me home ☁️", mint: true)
+            cta("take me home", mint: true)
         }
         .overlay(alignment: .topTrailing) {
             Blob(color: Palette.mintTint, size: 200, period: 10, dx: -12, dy: -16)

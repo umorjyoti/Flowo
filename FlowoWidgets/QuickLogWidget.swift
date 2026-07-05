@@ -181,7 +181,7 @@ struct QuickLogView: View {
             HStack(spacing: 9) {
                 if entry.snapshot.categories.isEmpty {
                     Link(destination: URL(string: "flowo://add")!) {
-                        Text("open flowo to set up categories ☁️")
+                        Text("open flowo to set up categories")
                             .font(Fonts.nunito(11, .bold)).foregroundStyle(Palette.inkSoft)
                             .frame(maxWidth: .infinity, minHeight: 64)
                     }
@@ -283,7 +283,7 @@ struct QuickLogView: View {
     private var loggedCaption: String {
         var caption = "today −\(Money.format(entry.snapshot.spentToday))"
         if entry.snapshot.leftToday > 0 { caption += " · \(Money.format(entry.snapshot.leftToday)) left" }
-        if entry.snapshot.streak > 0 { caption += " · streak safe 🔥" }
+        if entry.snapshot.streak > 0 { caption += " · streak safe" }
         return caption
     }
 

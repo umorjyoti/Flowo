@@ -27,12 +27,15 @@ struct AppLockGate: ViewModifier {
         ZStack {
             Palette.bg.ignoresSafeArea()
             VStack(spacing: 16) {
-                Text("☁️").font(.system(size: 56)).bobble()
+                Image(systemName: "lock.fill")
+                    .font(.system(size: 40, weight: .semibold))
+                    .foregroundStyle(Palette.lavender)
+                    .bobble()
                 Text("flowo is locked").nunito(20, .black).foregroundStyle(Palette.ink)
                 Button {
                     authenticate()
                 } label: {
-                    PillChip(label: "unlock", emoji: "🔓", selected: true)
+                    PillChip(label: "unlock", systemImage: "faceid", selected: true)
                 }
                 .buttonStyle(.pressable)
             }

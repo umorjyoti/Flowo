@@ -77,9 +77,9 @@ struct HomeView: View {
 
     private var greeting: String {
         switch Calendar.current.component(.hour, from: .now) {
-        case 5..<12: "good morning ☁️"
-        case 12..<17: "good afternoon ☁️"
-        default: "good evening 🌙"
+        case 5..<12: "good morning"
+        case 12..<17: "good afternoon"
+        default: "good evening"
         }
     }
 
@@ -97,7 +97,9 @@ struct HomeView: View {
                     Haptics.selection()
                     AppNav.shared.tab = .profile
                 } label: {
-                    Text("🌸").font(.system(size: 20))
+                    Image(systemName: "person.fill")
+                        .font(.system(size: 17, weight: .semibold))
+                        .foregroundStyle(Palette.lavender)
                         .frame(width: 44, height: 44)
                         .background(Palette.lavenderTint, in: Circle())
                 }
@@ -132,8 +134,8 @@ struct HomeView: View {
             heroFront.opacity(flipped ? 0 : 1)
             heroBack.opacity(flipped ? 1 : 0).rotation3DEffect(.degrees(180), axis: (0, 1, 0))
         }
-        .frame(maxWidth: .infinity, minHeight: 176, alignment: .topLeading)
-        .padding(EdgeInsets(top: 26, leading: 24, bottom: 26, trailing: 24))
+        .frame(maxWidth: .infinity, alignment: .topLeading)
+        .padding(EdgeInsets(top: 24, leading: 24, bottom: 24, trailing: 24))
         .background(alignment: .topTrailing) {
             Circle().fill(.white.opacity(0.18))
                 .frame(width: 120, height: 120)
@@ -168,13 +170,14 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    // compact: the taller flip face decides the card height, so this stays tight
     private var heroBack: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("this month, so far").nunito(13, .bold).foregroundStyle(.white.opacity(0.75))
+        VStack(alignment: .leading, spacing: 5) {
+            Text("this month, so far").nunito(12, .bold).foregroundStyle(.white.opacity(0.75))
             mathRow("opened with", stats.openedWith)
             mathRow("added", stats.added)
             mathRow("spent", stats.spent)
-            Rectangle().fill(.white.opacity(0.3)).frame(height: 1).padding(.vertical, 2)
+            Rectangle().fill(.white.opacity(0.3)).frame(height: 1)
             mathRow("balance", stats.balance, emphasis: true)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -182,9 +185,9 @@ struct HomeView: View {
 
     private func mathRow(_ label: String, _ value: Double, emphasis: Bool = false) -> some View {
         HStack {
-            Text(label).nunito(13, emphasis ? .heavy : .semibold).foregroundStyle(.white.opacity(emphasis ? 1 : 0.8))
+            Text(label).nunito(12, emphasis ? .heavy : .semibold).foregroundStyle(.white.opacity(emphasis ? 1 : 0.8))
             Spacer()
-            Text(Money.format(value)).nunito(emphasis ? 17 : 14, emphasis ? .black : .heavy).foregroundStyle(.white)
+            Text(Money.format(value)).nunito(emphasis ? 15 : 12.5, emphasis ? .black : .heavy).foregroundStyle(.white)
         }
     }
 
@@ -217,7 +220,7 @@ struct HomeView: View {
             Haptics.selection()
             AppNav.shared.tab = .jars
         } label: {
-            miniPrompt(emoji: "🫙", title: "jars", line: "start saving for a dream", tint: Palette.mintTint, text: Palette.mintText)
+            miniPrompt(icon: "archivebox.fill", title: "jars", line: "start saving for a dream", tint: Palette.mintTint, text: Palette.mintText, accent: Palette.mint)
         }
         .buttonStyle(.pressable)
     }
@@ -226,7 +229,7 @@ struct HomeView: View {
         NavigationLink {
             LoansView()
         } label: {
-            miniPrompt(emoji: "💪", title: "loans", line: "nothing owed — track one?", tint: Palette.peachTint, text: Palette.peachText)
+            miniPrompt(icon: "creditcard.fill", title: "loans", line: "nothing owed — track one?", tint: Palette.peachTint, text: Palette.peachText, accent: Palette.peach)
         }
         .buttonStyle(.pressable)
     }
@@ -239,14 +242,15 @@ struct HomeView: View {
             InvestmentsView()
         } label: {
             if investments.isEmpty {
-                miniPrompt(emoji: "🌾", title: "investments", line: "plant something", tint: Palette.blueTint, text: Palette.blueText)
+                miniPrompt(icon: "chart.line.uptrend.xyaxis", title: "investments", line: "plant something", tint: Palette.blueTint, text: Palette.blueText, accent: Palette.blueBar)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("🌾").font(.system(size: 20)).bobble(delay: 0.2)
-                    Text("investments").nunito(13, .heavy).foregroundStyle(Palette.blueText).padding(.top, 6)
+                    Image(systemName: "chart.line.uptrend.xyaxis")
+                        .font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.blueBar)
+                    Text("investments").nunito(13, .heavy).foregroundStyle(Palette.blueText).padding(.top, 8)
                     Text(Money.compact(current)).nunito(17, .black).foregroundStyle(Palette.blueText).padding(.top, 6)
-                    Text(String(format: "%+.1f%% %@", gainPct, gainPct >= 0 ? "🌱" : "🍂"))
-                        .nunito(11.5, .bold)
+                    Text(String(format: "%+.1f%%", gainPct))
+                        .nunito(11.5, .heavy)
                         .foregroundStyle(gainPct >= 0 ? Palette.mint : Palette.peach)
                         .padding(.top, 2)
                 }
@@ -267,12 +271,13 @@ struct HomeView: View {
             GoalView()
         } label: {
             if settings.goalAmount <= 0 {
-                miniPrompt(emoji: "🎯", title: "goal", line: "give money a mission", tint: Palette.lavenderTint, text: Palette.lavenderText)
+                miniPrompt(icon: "target", title: "goal", line: "give money a mission", tint: Palette.lavenderTint, text: Palette.lavenderText, accent: Palette.lavender)
             } else {
                 VStack(alignment: .leading, spacing: 0) {
-                    Text("🎯").font(.system(size: 20)).bobble(delay: 0.6)
+                    Image(systemName: "target")
+                        .font(.system(size: 17, weight: .semibold)).foregroundStyle(Palette.lavender)
                     Text(settings.goalName.isEmpty ? "the goal" : settings.goalName)
-                        .nunito(13, .heavy).foregroundStyle(Palette.lavenderText).lineLimit(1).padding(.top, 6)
+                        .nunito(13, .heavy).foregroundStyle(Palette.lavenderText).lineLimit(1).padding(.top, 8)
                     AnimatedBar(progress: progress, color: Palette.lavender, track: Palette.lavenderText.opacity(0.15), height: 7)
                         .padding(.top, 8)
                     Text("\(Int(progress * 100))% there")
@@ -286,10 +291,11 @@ struct HomeView: View {
         .buttonStyle(.pressable)
     }
 
-    private func miniPrompt(emoji: String, title: String, line: String, tint: Color, text: Color) -> some View {
+    private func miniPrompt(icon: String, title: String, line: String, tint: Color, text: Color, accent: Color) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text(emoji).font(.system(size: 20)).bobble()
-            Text(title).nunito(13, .heavy).foregroundStyle(text).padding(.top, 6)
+            Image(systemName: icon)
+                .font(.system(size: 17, weight: .semibold)).foregroundStyle(accent)
+            Text(title).nunito(13, .heavy).foregroundStyle(text).padding(.top, 8)
             Text(line).nunito(11.5, .bold).foregroundStyle(text.opacity(0.7))
                 .lineLimit(2).padding(.top, 6)
         }
@@ -362,7 +368,7 @@ struct HomeView: View {
     }
 
     private var todayEmpty: some View {
-        Text("nothing logged yet today — that's fine, log it when it happens ☁️")
+        Text("nothing logged yet today — that's fine, log it when it happens")
             .nunito(13.5, .semibold)
             .foregroundStyle(Palette.inkSoft)
             .multilineTextAlignment(.center)
@@ -377,7 +383,7 @@ struct HomeView: View {
         SpendService.delete(txn, context: context)
         Haptics.soft()
         ToastCenter.shared.show(
-            emoji: "🗑️",
+            emoji: "sf:trash.fill",
             message: "removed \(txn.categoryName)",
             undo: { SpendService.restore(txn, context: context) }
         )

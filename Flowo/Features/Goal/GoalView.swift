@@ -22,7 +22,7 @@ struct GoalView: View {
     var body: some View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
-                Text("your goal 🎯").nunito(26, .black).foregroundStyle(Palette.ink)
+                Text("your goal").nunito(26, .black).foregroundStyle(Palette.ink)
                     .padding(.top, 20).riseIn(0)
 
                 if settings.goalAmount > 0 {
@@ -86,9 +86,9 @@ struct GoalView: View {
 
     private var paceLine: String {
         let remaining = max(settings.goalAmount - netWorth, 0)
-        guard remaining > 0 else { return "you made it — dream bigger? 🎉" }
+        guard remaining > 0 else { return "you made it — dream bigger?" }
         guard let date = settings.goalDate, date > .now else {
-            return "\(Money.format(remaining)) to go — every log counts 🌱"
+            return "\(Money.format(remaining)) to go — every log counts"
         }
         let days = max(Calendar.current.dateComponents([.day], from: .now, to: date).day ?? 1, 1)
         let label = date.formatted(.dateTime.month(.abbreviated).year()).lowercased()
@@ -101,17 +101,21 @@ struct GoalView: View {
         SoftCard(radius: 26, padding: 18) {
             VStack(alignment: .leading, spacing: 12) {
                 Text("what's counting").nunito(15, .black).foregroundStyle(Palette.ink)
-                breakdownRow("💰", "balance", Ledger.currentBalance(txns: txns, settings: settings))
-                breakdownRow("🫙", "in jars", jars.reduce(0) { $0 + $1.saved })
-                breakdownRow("🌾", "investments", investments.reduce(0) { $0 + $1.currentValue })
+                breakdownRow("banknote.fill", "balance", Ledger.currentBalance(txns: txns, settings: settings))
+                breakdownRow("archivebox.fill", "in jars", jars.reduce(0) { $0 + $1.saved })
+                breakdownRow("chart.line.uptrend.xyaxis", "investments", investments.reduce(0) { $0 + $1.currentValue })
             }
             .frame(maxWidth: .infinity, alignment: .leading)
         }
     }
 
-    private func breakdownRow(_ emoji: String, _ label: String, _ value: Double) -> some View {
-        HStack {
-            Text("\(emoji) \(label)").nunito(13, .bold).foregroundStyle(Palette.ink)
+    private func breakdownRow(_ icon: String, _ label: String, _ value: Double) -> some View {
+        HStack(spacing: 10) {
+            Image(systemName: icon)
+                .font(.system(size: 13, weight: .semibold))
+                .foregroundStyle(Palette.lavender)
+                .frame(width: 20)
+            Text(label).nunito(13, .bold).foregroundStyle(Palette.ink)
             Spacer()
             Text(Money.format(value)).nunito(13, .heavy).foregroundStyle(Palette.ink)
         }
@@ -121,13 +125,16 @@ struct GoalView: View {
 
     private var setupState: some View {
         VStack(spacing: 16) {
-            Text("🎯").font(.system(size: 64)).bobble()
+            Image(systemName: "target")
+                .font(.system(size: 44, weight: .semibold))
+                .foregroundStyle(Palette.lavender)
+                .bobble()
             Text("goals turn wishes into deadlines")
                 .nunito(16, .heavy).foregroundStyle(Palette.ink)
             Text("pick a number that scares you a little — we'll count balance, jars and investments toward it.")
                 .nunito(13.5, .semibold).foregroundStyle(Palette.inkSoft)
                 .multilineTextAlignment(.center)
-            GradientCTA(title: "set my goal 🎯") {
+            GradientCTA(title: "set my goal") {
                 Haptics.soft()
                 editing = true
             }
@@ -151,7 +158,7 @@ private struct GoalSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
-            Text("what are we chasing? 🎯").nunito(18, .black).foregroundStyle(Palette.ink)
+            Text("what are we chasing?").nunito(18, .black).foregroundStyle(Palette.ink)
                 .padding(.top, 24)
 
             VStack(alignment: .leading, spacing: 6) {

@@ -18,7 +18,7 @@ struct ProfileView: View {
         @Bindable var settings = settings
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
-                Text("you 🙂").nunito(26, .black).foregroundStyle(Palette.ink)
+                Text("you").nunito(26, .black).foregroundStyle(Palette.ink)
                     .padding(.top, 10).riseIn(0)
 
                 nameCard(settings).riseIn(0.1)
@@ -28,7 +28,7 @@ struct ProfileView: View {
                 roundUpsCard(settings).riseIn(0.3)
                 privacyCard(settings).riseIn(0.35)
 
-                Text("flowo · track the flow ☁️ · v0.1")
+                Text("flowo · track the flow · v0.1")
                     .nunito(11, .semibold).foregroundStyle(Palette.inkFaint)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 8).riseIn(0.4)
@@ -80,11 +80,11 @@ struct ProfileView: View {
     private func appearanceCard(_ settings: AppSettings) -> some View {
         section("appearance") {
             HStack(spacing: 8) {
-                ForEach([("system", "🌗"), ("light", "☀️"), ("dark", "🌙")], id: \.0) { key, emoji in
+                ForEach([("system", "circle.lefthalf.filled"), ("light", "sun.max.fill"), ("dark", "moon.fill")], id: \.0) { key, icon in
                     Button {
                         Haptics.selection(); settings.themeOverride = key
                     } label: {
-                        PillChip(label: key, emoji: emoji, selected: settings.themeOverride == key)
+                        PillChip(label: key, systemImage: icon, selected: settings.themeOverride == key)
                     }
                     .buttonStyle(.pressable)
                 }
@@ -109,7 +109,8 @@ struct ProfileView: View {
                     Haptics.selection(); showAddCategory = true
                 } label: {
                     HStack(spacing: 12) {
-                        Text("+").nunito(18, .heavy).foregroundStyle(Palette.inkSoft)
+                        Image(systemName: "plus")
+                            .font(.system(size: 14, weight: .bold)).foregroundStyle(Palette.inkSoft)
                             .frame(width: 34, height: 34)
                             .background(Palette.chip, in: Circle())
                         Text("add category").nunito(14, .heavy).foregroundStyle(Palette.inkSoft)

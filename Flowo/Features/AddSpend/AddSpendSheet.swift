@@ -100,7 +100,7 @@ struct AddSpendSheet: View {
         } label: {
             PillChip(
                 label: label,
-                emoji: income ? "⬆️" : "💸",
+                systemImage: income ? "arrow.up.circle.fill" : "arrow.down.circle.fill",
                 selected: isIncome == income,
                 selectedTint: income ? Palette.mintTint : Palette.lavenderTint,
                 selectedTextColor: income ? Palette.mintText : Palette.lavenderText
@@ -114,7 +114,7 @@ struct AddSpendSheet: View {
     private var budgetCue: some View {
         let left = Ledger.leftToday(txns: txns, settings: settings)
         return Text(isIncome
-            ? "goes straight into this month's balance 🌱"
+            ? "goes straight into this month's balance"
             : left >= 0
                 ? "\(Money.format(left)) left in today's budget"
                 : "\(Money.format(abs(left))) over today — logged is better than lost")
@@ -192,7 +192,9 @@ struct AddSpendSheet: View {
                 showDatePicker = true
             } label: {
                 HStack(spacing: 6) {
-                    Text("📅").font(.system(size: 14))
+                    Image(systemName: "calendar")
+                        .font(.system(size: 13, weight: .bold))
+                        .foregroundStyle(Palette.chipText)
                     Text(dateLabel).nunito(12.5, .heavy).foregroundStyle(Palette.chipText)
                 }
                 .padding(.horizontal, 14)
@@ -245,9 +247,9 @@ struct AddSpendSheet: View {
             Haptics.soft()
             dismiss()
             ToastCenter.shared.show(
-                emoji: "💸",
+                emoji: "sf:arrow.up.circle.fill",
                 message: "added! +\(Money.format(amount))",
-                accent: "balance topped up 🌱",
+                accent: "balance topped up",
                 undo: { SpendService.delete(txn, context: context) }
             )
             return
@@ -266,7 +268,7 @@ struct AddSpendSheet: View {
         ToastCenter.shared.show(
             emoji: cat.emoji,
             message: "logged! \(Money.signed(amount, isIncome: false)) \(cat.name)",
-            accent: streak > 0 ? "streak safe 🔥" : nil,
+            accent: streak > 0 ? "streak safe" : nil,
             undo: { SpendService.delete(txn, context: context) }
         )
     }

@@ -57,7 +57,7 @@ struct BudgetWidgetView: View {
         switch family {
         case .accessoryCircular:
             Gauge(value: ringProgress) {
-                Text("☁️")
+                Image(systemName: "cloud.fill")
             } currentValueLabel: {
                 Text(Money.compact(max(entry.snapshot.leftToday, 0)))
                     .font(Fonts.nunito(12, .black))
@@ -86,7 +86,7 @@ struct BudgetWidgetView: View {
                 )
                 .rotationEffect(.degrees(-90))
             VStack(spacing: 0) {
-                Text(over ? "over ☁️" : Money.format(max(entry.snapshot.leftToday, 0)))
+                Text(over ? "over" : Money.format(max(entry.snapshot.leftToday, 0)))
                     .font(Fonts.nunito(over ? 13 : 15, .black))
                     .foregroundStyle(Palette.ink)
                     .lineLimit(1).minimumScaleFactor(0.6)

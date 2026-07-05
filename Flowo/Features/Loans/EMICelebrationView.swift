@@ -15,12 +15,12 @@ struct EMICelebration: Identifiable {
 
     var headline: String {
         let name = userName.trimmingCharacters(in: .whitespaces)
-        if isFinal { return name.isEmpty ? "debt-free!! 🏁" : "debt-free, \(name)!! 🏁" }
+        if isFinal { return name.isEmpty ? "debt-free!!" : "debt-free, \(name)!! 🏁" }
         return name.isEmpty ? "EMI #\(emiNumber) done!" : "EMI #\(emiNumber) done, \(name)!"
     }
     /// Shared text — amounts must never appear (handoff rule).
     var shareText: String {
-        "\(paidCount)/\(totalEMIs) EMIs done on my \(loanName) 🎉 — no amounts, just momentum. (Flowo)"
+        "\(paidCount)/\(totalEMIs) EMIs done on my \(loanName) — no amounts, just momentum. (Flowo)"
     }
     var dateMoved: Bool { !Calendar.current.isDate(oldDate, inSameDayAs: newDate) }
 }
@@ -43,7 +43,10 @@ struct EMICelebrationView: View {
 
             VStack(spacing: 0) {
                 Spacer()
-                Text(data.isFinal ? "🏁" : "🎉").font(.system(size: 82)).popIn(0.2)
+                Image(systemName: data.isFinal ? "flag.checkered.circle.fill" : "party.popper.fill")
+                    .font(.system(size: 72, weight: .semibold))
+                    .foregroundStyle(Palette.lavender)
+                    .popIn(0.2)
 
                 Text(data.headline)
                     .nunito(32, .black).foregroundStyle(Palette.ink)
@@ -88,7 +91,7 @@ struct EMICelebrationView: View {
     private var subtitle: some View {
         Group {
             if data.emisLeft == 0 {
-                Text("that was the LAST one 🏁").nunito(15, .bold).foregroundStyle(Palette.inkSoft)
+                Text("that was the LAST one").nunito(15, .bold).foregroundStyle(Palette.inkSoft)
             } else {
                 Text("only ").font(Fonts.nunito(15, .bold)).foregroundStyle(Palette.inkSoft)
                 + Text("\(data.emisLeft) EMI\(data.emisLeft == 1 ? "" : "s")").font(Fonts.nunito(15, .bold)).foregroundStyle(Palette.lavender)
@@ -108,7 +111,7 @@ struct EMICelebrationView: View {
                         .nunito(16, .heavy).foregroundStyle(Palette.inkFaint)
                         .strikethrough()
                     Text("→").font(.system(size: 18))
-                    Text(LoanDate.short(data.newDate) + " 🏁")
+                    Text(LoanDate.short(data.newDate))
                         .nunito(22, .black).foregroundStyle(Palette.mint)
                 }
             } else {

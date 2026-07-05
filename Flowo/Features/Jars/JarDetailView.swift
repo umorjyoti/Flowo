@@ -110,7 +110,7 @@ struct JarDetailView: View {
         return parts.joined(separator: " · ")
     }
 
-    /// "₹115/day keeps you on track — you're 6 days ahead 🌊" (omitted with no target date).
+    /// "₹115/day keeps you on track — you're 6 days ahead" (omitted with no target date).
     private var statusLine: String? {
         guard let perDay = jar.perDayToTarget else { return nil }
         let cal = Calendar.current
@@ -119,7 +119,7 @@ struct JarDetailView: View {
         let expected = jar.goal / Double(totalDays) * Double(elapsed)
         let daysAhead = Int(((jar.saved - expected) / perDay).rounded())
         if daysAhead >= 0 {
-            return "\(JarKit.perDayLabel(perDay)) keeps you on track — you're \(daysAhead) days ahead 🌊"
+            return "\(JarKit.perDayLabel(perDay)) keeps you on track — you're \(daysAhead) days ahead"
         }
         return "\(JarKit.perDayLabel(perDay)) gets you back on track"
     }
@@ -132,14 +132,17 @@ struct JarDetailView: View {
 
             let rows = HistoryRow.build(from: jar)
             if rows.isEmpty {
-                Text("no drops yet — top it up to get going 💧")
+                Text("no drops yet — top it up to get going")
                     .nunito(13, .semibold).foregroundStyle(Palette.inkSoft)
                     .padding(.vertical, 8)
             } else {
                 ForEach(rows) { row in
                     SoftCard(radius: 18, padding: 0) {
                         HStack(spacing: 12) {
-                            Text(row.emoji).font(.system(size: 17))
+                            Image(systemName: row.emoji)
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundStyle(row.value >= 0 ? Palette.mint : Palette.inkSoft)
+                                .frame(width: 22)
                             Text(row.label).nunito(13, .bold).foregroundStyle(Palette.ink)
                                 .frame(maxWidth: .infinity, alignment: .leading)
                             Text(Money.signed(row.value, isIncome: row.value >= 0))
@@ -169,7 +172,7 @@ struct JarDetailView: View {
             Button {
                 Haptics.selection(); sheet = .topUp
             } label: {
-                Text("top up 💧").nunito(14, .black).foregroundStyle(.white)
+                Text("top up").nunito(14, .black).foregroundStyle(.white)
                     .frame(maxWidth: .infinity).frame(height: 52)
                     .background(Palette.mintButtonGradient, in: Capsule())
             }
@@ -195,7 +198,7 @@ struct JarDetailView: View {
             ConfettiView().ignoresSafeArea().allowsHitTesting(false)
             VStack(spacing: 14) {
                 Text(jar.emoji).font(.system(size: 80)).popIn()
-                Text("you did it — \(jar.name) is full 🎉")
+                Text("you did it — \(jar.name) is full")
                     .nunito(18, .black).foregroundStyle(c.text)
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 32)
@@ -216,7 +219,7 @@ struct JarDetailView: View {
             let wasBelow = jar.saved < jar.goal
             SpendService.topUpJar(jar, amount: amount, context: context)
             Haptics.soft()
-            ToastCenter.shared.show(emoji: "🫙", message: "tucked away! \(Money.signed(amount, isIncome: true)) \(jar.name)")
+            ToastCenter.shared.show(emoji: "sf:checkmark.circle.fill", message: "tucked away! \(Money.signed(amount, isIncome: true)) \(jar.name)")
             if wasBelow && jar.saved >= jar.goal {
                 Haptics.heavy()
                 withAnimation(.springy) { celebrating = true }
@@ -261,17 +264,17 @@ private struct HistoryRow: Identifiable {
             let sum = group.reduce(0) { $0 + $1.amount }
             let thisWeek = cal.isDate(latest, equalTo: .now, toGranularity: .weekOfYear)
             let label = thisWeek ? "round-ups this week" : "round-ups · \(JarKit.dayShort(latest))"
-            rows.append(HistoryRow(emoji: "🪙", label: label, value: sum, date: latest))
+            rows.append(HistoryRow(emoji: "arrow.up.right.circle.fill", label: label, value: sum, date: latest))
         }
 
         for e in entries where e.kind != .roundup {
             switch e.kind {
             case .streak:
-                rows.append(HistoryRow(emoji: "🔥", label: e.note.isEmpty ? "streak reward" : e.note, value: e.amount, date: e.date))
+                rows.append(HistoryRow(emoji: "flame.fill", label: e.note.isEmpty ? "streak reward" : e.note, value: e.amount, date: e.date))
             case .withdraw:
-                rows.append(HistoryRow(emoji: "↩️", label: "withdrawal", value: e.amount, date: e.date))
+                rows.append(HistoryRow(emoji: "arrow.uturn.backward.circle.fill", label: "withdrawal", value: e.amount, date: e.date))
             default:
-                rows.append(HistoryRow(emoji: "💸", label: "manual top-up · \(JarKit.dayShort(e.date))", value: e.amount, date: e.date))
+                rows.append(HistoryRow(emoji: "plus.circle.fill", label: "manual top-up · \(JarKit.dayShort(e.date))", value: e.amount, date: e.date))
             }
         }
 
@@ -310,7 +313,7 @@ private struct JarAmountSheet: View {
                 onConfirm(value)
                 dismiss()
             } label: {
-                Text(withdraw ? "withdraw" : "tuck it away 💧")
+                Text(withdraw ? "withdraw" : "tuck it away")
                     .nunito(16, .black)
                     .foregroundStyle(withdraw ? Palette.chipText : .white)
                     .frame(maxWidth: .infinity).frame(height: 56)

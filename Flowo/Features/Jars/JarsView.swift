@@ -40,7 +40,7 @@ struct JarsView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("your jars 🫙").nunito(26, .black).foregroundStyle(Palette.ink)
+            Text("your jars").nunito(26, .black).foregroundStyle(Palette.ink)
             Text("\(Money.format(totalSaved)) tucked away across \(jars.count) \(jars.count == 1 ? "jar" : "jars")")
                 .nunito(13.5, .semibold)
                 .foregroundStyle(Palette.inkSoft)
@@ -96,7 +96,10 @@ struct JarsView: View {
     private func roundUpCard(firstJar: Jar) -> some View {
         SoftCard(radius: 24, padding: 16) {
             HStack(spacing: 14) {
-                Text("💡").font(.system(size: 24)).wiggle()
+                Image(systemName: "lightbulb.fill")
+                    .font(.system(size: 20, weight: .semibold))
+                    .foregroundStyle(Palette.gold)
+                    .wiggle()
                 (Text("round up every spend to the nearest \(Money.symbol())\(Int(settings.roundUpUnit)) → change drops into ")
                     + Text(firstJar.name).foregroundColor(Palette.mintText).bold()
                     + Text("?"))
@@ -127,7 +130,10 @@ struct JarsView: View {
 
     private var emptyState: some View {
         VStack(spacing: 18) {
-            Text("🫙").font(.system(size: 64)).bobble()
+            Image(systemName: "archivebox.fill")
+                .font(.system(size: 44, weight: .semibold))
+                .foregroundStyle(Palette.mint)
+                .bobble()
             Text("nothing brewing yet — what are you saving for?")
                 .nunito(16, .bold)
                 .foregroundStyle(Palette.ink)

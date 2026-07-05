@@ -44,7 +44,7 @@ struct InsightsView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("\(InsightsKit.monthLong(selectedMonth)) 📊")
+            Text("\(InsightsKit.monthLong(selectedMonth))")
                 .nunito(26, .black).foregroundStyle(Palette.ink)
             monthPager
         }
@@ -160,7 +160,10 @@ struct InsightsView: View {
     private var insightCard: some View {
         SoftCard(radius: 24, padding: 18) {
             HStack(alignment: .top, spacing: 14) {
-                Text("🌤️").font(.system(size: 26)).bobble()
+                Image(systemName: "sparkles")
+                    .font(.system(size: 22, weight: .semibold))
+                    .foregroundStyle(Palette.lavender)
+                    .bobble()
                 insightBody
                 Spacer(minLength: 0)
             }
@@ -226,7 +229,7 @@ struct InsightsView: View {
     private func topUp(_ amount: Double, jar: Jar) {
         Haptics.soft()
         SpendService.topUpJar(jar, amount: amount, context: context)
-        ToastCenter.shared.show(emoji: "🫙",
+        ToastCenter.shared.show(emoji: "sf:checkmark.circle.fill",
                                 message: "tucked away! +\(Money.format(amount)) \(jar.name)")
     }
 
@@ -234,7 +237,10 @@ struct InsightsView: View {
 
     private var emptyState: some View {
         VStack(spacing: 16) {
-            Text("🌤️").font(.system(size: 60)).bobble()
+            Image(systemName: "chart.bar.fill")
+                .font(.system(size: 44, weight: .semibold))
+                .foregroundStyle(Palette.lavender)
+                .bobble()
             Text("nothing logged in \(InsightsKit.monthShort(selectedMonth)) yet")
                 .nunito(16, .bold).foregroundStyle(Palette.ink)
                 .multilineTextAlignment(.center)
