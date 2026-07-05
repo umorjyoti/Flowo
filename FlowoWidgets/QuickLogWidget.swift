@@ -72,7 +72,7 @@ struct QuickLogProvider: TimelineProvider {
     @MainActor
     private func loadCategory(_ id: String?) -> FlowoSnapshot.CategorySlot? {
         guard let id, let uuid = UUID(uuidString: id) else { return nil }
-        let context = FlowoStore.container().mainContext
+        let context = FlowoStore.shared.mainContext
         var d = FetchDescriptor<SpendCategory>(predicate: #Predicate { $0.id == uuid })
         d.fetchLimit = 1
         guard let cat = try? context.fetch(d).first else { return nil }
@@ -140,7 +140,7 @@ struct ConfirmLogIntent: AppIntent {
               let uuid = UUID(uuidString: idString),
               let amount = Double(QuickLogDraft.amount), amount > 0 else { return .result() }
 
-        let context = FlowoStore.container().mainContext
+        let context = FlowoStore.shared.mainContext
         var d = FetchDescriptor<SpendCategory>(predicate: #Predicate { $0.id == uuid })
         d.fetchLimit = 1
         guard let category = try? context.fetch(d).first else { return .result() }

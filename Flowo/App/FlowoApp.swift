@@ -3,7 +3,7 @@ import SwiftData
 
 @main
 struct FlowoApp: App {
-    let container = FlowoStore.container()
+    let container = FlowoStore.shared
     @State private var settings = AppSettings.shared
 
     var body: some Scene {

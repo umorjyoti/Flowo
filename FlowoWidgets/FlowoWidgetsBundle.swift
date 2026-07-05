@@ -43,7 +43,7 @@ struct FlowoSnapshot {
     @MainActor
     static func load() -> FlowoSnapshot {
         var snap = FlowoSnapshot()
-        let context = FlowoStore.container().mainContext
+        let context = FlowoStore.shared.mainContext
         let settings = AppSettings.shared
 
         let txns = (try? context.fetch(FetchDescriptor<Txn>())) ?? []

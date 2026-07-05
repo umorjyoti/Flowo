@@ -18,6 +18,10 @@ enum FlowoStore {
         Investment.self,
     ])
 
+    /// One container per process — opening the same sqlite twice within a process
+    /// (which the widget's timeline + intents did) crashes SwiftData and blanks the widget.
+    static let shared: ModelContainer = container()
+
     static func container(inMemory: Bool = false) -> ModelContainer {
         let config: ModelConfiguration
         if inMemory {
@@ -27,7 +31,11 @@ enum FlowoStore {
         } else {
             config = ModelConfiguration(schema: schema) // previews / missing entitlement
         }
-        return try! ModelContainer(for: schema, configurations: [config])
+        if let c = try? ModelContainer(for: schema, configurations: [config]) {
+            return c
+        }
+        // Never crash a widget/app over store init — fall back to in-memory.
+        return try! ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)])
     }
 }
 
