@@ -19,7 +19,7 @@ struct ProfileView: View {
         ScrollView(showsIndicators: false) {
             VStack(alignment: .leading, spacing: 16) {
                 Text("you 🙂").nunito(26, .black).foregroundStyle(Palette.ink)
-                    .padding(.top, 64).riseIn(0)
+                    .padding(.top, 10).riseIn(0)
 
                 nameCard(settings).riseIn(0.1)
                 currencyCard(settings).riseIn(0.15)

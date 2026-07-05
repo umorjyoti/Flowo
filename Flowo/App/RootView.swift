@@ -92,7 +92,16 @@ struct FlowoTabBar: View {
         .padding(.horizontal, 28)
         .padding(.top, 10)
         .padding(.bottom, 14)
-        .background(Palette.bg.opacity(0.01)) // keeps hit area without visual chrome
+        .background(
+            // cream fade so scrolling rows don't collide with the tabs
+            LinearGradient(stops: [
+                .init(color: Palette.bg.opacity(0), location: 0),
+                .init(color: Palette.bg.opacity(0.95), location: 0.4),
+                .init(color: Palette.bg, location: 1),
+            ], startPoint: .top, endPoint: .bottom)
+            .padding(.top, -28)
+            .ignoresSafeArea(edges: .bottom)
+        )
     }
 
     private func tabButton(_ target: FlowoTab) -> some View {

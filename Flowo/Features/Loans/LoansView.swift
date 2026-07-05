@@ -74,7 +74,7 @@ struct LoansView: View {
             .buttonStyle(.pressable)
         }
         .padding(.horizontal, 24)
-        .padding(.top, 64)
+        .padding(.top, 10)
         .riseIn()
     }
 

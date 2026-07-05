@@ -48,7 +48,7 @@ struct InsightsView: View {
                 .nunito(26, .black).foregroundStyle(Palette.ink)
             monthPager
         }
-        .padding(.top, 64)
+        .padding(.top, 10)
     }
 
     private var canGoNext: Bool { selectedMonth < currentMonth }

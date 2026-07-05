@@ -15,11 +15,13 @@ struct FlowoApp: App {
                     OnboardingView()
                 }
             }
-            .environment(settings)
             .modifier(ToastOverlay())
+            .modifier(AppLockGate())
+            .environment(settings) // outermost: AppLockGate reads it too
             .preferredColorScheme(colorScheme)
             .onAppear {
                 SpendCategory.seedDefaults(in: container.mainContext)
+                Reminders.rescheduleEMIs(context: container.mainContext)
             }
         }
         .modelContainer(container)

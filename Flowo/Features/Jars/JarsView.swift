@@ -47,7 +47,7 @@ struct JarsView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24)
-        .padding(.top, 64)
+        .padding(.top, 10)
     }
 
     // MARK: grid
