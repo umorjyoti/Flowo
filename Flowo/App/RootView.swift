@@ -11,12 +11,21 @@ final class AppNav {
 enum FlowoTab: CaseIterable {
     case home, jars, insights, profile
 
-    var emoji: String {
+    var icon: String {
         switch self {
-        case .home: "🏠"
-        case .jars: "🫙"
-        case .insights: "📊"
-        case .profile: "🙂"
+        case .home: "house.fill"
+        case .jars: "archivebox.fill"
+        case .insights: "chart.bar.fill"
+        case .profile: "person.fill"
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .home: "home"
+        case .jars: "jars"
+        case .insights: "insights"
+        case .profile: "you"
         }
     }
 }
@@ -45,6 +54,13 @@ struct RootView: View {
                     nav.showAddSpend = true
                 }
             }
+            .overlay(alignment: .top) {
+                // fade content out under the status bar (no nav chrome in this design)
+                LinearGradient(colors: [Palette.bg, Palette.bg.opacity(0)], startPoint: .top, endPoint: .bottom)
+                    .frame(height: 54)
+                    .ignoresSafeArea(edges: .top)
+                    .allowsHitTesting(false)
+            }
         }
         .sheet(isPresented: $nav.showAddSpend) {
             AddSpendSheet()
@@ -58,63 +74,67 @@ struct RootView: View {
     }
 }
 
-/// Custom tab bar per design: emoji tabs, inactive at 35% opacity,
-/// center + FAB raised 24pt with ambient pulse.
+/// Floating capsule tab bar (SF Symbols per user request — design's emoji tabs
+/// overlapped scrolling content and read as content themselves).
 struct FlowoTabBar: View {
     @Binding var tab: FlowoTab
     let onAdd: () -> Void
 
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             tabButton(.home)
-            Spacer()
             tabButton(.jars)
-            Spacer()
 
             Button(action: onAdd) {
                 Text("+")
                     .nunito(26, .heavy)
                     .foregroundStyle(Palette.inkInverse)
-                    .frame(width: 58, height: 58)
+                    .frame(width: 56, height: 56)
                     .background(Palette.lavenderButtonGradient, in: Circle())
-                    .shadow(color: Color(light: 0xA78BFA, dark: 0x9D8CE0).opacity(0.45), radius: 12, y: 8)
+                    .shadow(color: Color(light: 0xA78BFA, dark: 0x9D8CE0).opacity(0.45), radius: 12, y: 6)
             }
             .buttonStyle(.pressable)
-            .pulseGlow()
-            .offset(y: -24)
+            .offset(y: -18)
+            .padding(.horizontal, 6)
             .accessibilityLabel("Add spend")
 
-            Spacer()
             tabButton(.insights)
-            Spacer()
             tabButton(.profile)
         }
-        .padding(.horizontal, 28)
-        .padding(.top, 10)
-        .padding(.bottom, 14)
+        .padding(.horizontal, 14)
+        .padding(.vertical, 8)
+        .background(Palette.surface, in: Capsule())
+        .shadow(color: Color(light: 0x3D3A34, dark: 0x000000).opacity(0.14), radius: 18, y: 8)
+        .padding(.horizontal, 24)
+        .padding(.bottom, 6)
         .background(
-            // cream fade so scrolling rows don't collide with the tabs
+            // canvas fade so scrolling rows dim out behind the floating bar
             LinearGradient(stops: [
                 .init(color: Palette.bg.opacity(0), location: 0),
-                .init(color: Palette.bg.opacity(0.95), location: 0.4),
+                .init(color: Palette.bg.opacity(0.9), location: 0.5),
                 .init(color: Palette.bg, location: 1),
             ], startPoint: .top, endPoint: .bottom)
-            .padding(.top, -28)
+            .padding(.top, -34)
             .ignoresSafeArea(edges: .bottom)
         )
     }
 
     private func tabButton(_ target: FlowoTab) -> some View {
-        Button {
-            guard tab != target else { return }
+        let active = tab == target
+        return Button {
+            guard !active else { return }
             Haptics.selection()
             withAnimation(.springFast) { tab = target }
         } label: {
-            Text(target.emoji)
-                .font(.system(size: 22))
-                .opacity(tab == target ? 1 : 0.35)
-                .frame(width: 44, height: 44)
-                .contentShape(Rectangle())
+            VStack(spacing: 3) {
+                Image(systemName: target.icon)
+                    .font(.system(size: 19, weight: .semibold))
+                Text(target.label).nunito(9.5, .heavy)
+            }
+            .foregroundStyle(active ? Palette.lavender : Palette.inkFaint.opacity(0.7))
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .contentShape(Rectangle())
         }
         .buttonStyle(.pressable)
     }

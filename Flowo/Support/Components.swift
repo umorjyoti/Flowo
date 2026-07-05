@@ -45,7 +45,7 @@ struct PillChip: View {
     var body: some View {
         HStack(spacing: 6) {
             if let emoji { Text(emoji).font(.system(size: 16)) }
-            Text(label).nunito(13, .heavy)
+            Text(label).nunito(13, .heavy).lineLimit(1).fixedSize()
         }
         .foregroundStyle(selected ? selectedTextColor : textColor)
         .padding(.horizontal, 16)

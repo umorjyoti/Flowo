@@ -58,16 +58,20 @@ struct ProfileView: View {
 
     private func currencyCard(_ settings: AppSettings) -> some View {
         section("currency") {
-            HStack(spacing: 8) {
-                ForEach(Money.currencies, id: \.code) { cur in
-                    Button {
-                        Haptics.selection(); settings.currencyCode = cur.code
-                    } label: {
-                        PillChip(label: cur.code, emoji: cur.symbol, selected: settings.currencyCode == cur.code)
+            // horizontal scroll so chips never wrap ("EUR"/"GBP" were breaking to two lines)
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 8) {
+                    ForEach(Money.currencies, id: \.code) { cur in
+                        Button {
+                            Haptics.selection(); settings.currencyCode = cur.code
+                        } label: {
+                            PillChip(label: cur.code, emoji: cur.symbol, selected: settings.currencyCode == cur.code)
+                        }
+                        .buttonStyle(.pressable)
                     }
-                    .buttonStyle(.pressable)
                 }
             }
+            .scrollClipDisabled()
         }
     }
 
@@ -199,45 +203,28 @@ struct ProfileView: View {
     }
 }
 
-// MARK: - Category row with swipe-to-soft-delete
+// MARK: - Category row (delete via button — a drag gesture here would eat scrolling)
 
 private struct CategoryRow: View {
     let category: SpendCategory
     let onDelete: () -> Void
 
-    @State private var offset: CGFloat = 0
-    private let revealed: CGFloat = -72
-
     var body: some View {
-        ZStack(alignment: .trailing) {
-            Button {
-                onDelete()
-                withAnimation(.springFast) { offset = 0 }
-            } label: {
-                Text("delete").nunito(12, .heavy).foregroundStyle(.white)
-                    .frame(width: 64, height: 44)
-                    .background(Palette.peach, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        HStack(spacing: 12) {
+            EmojiIcon(emoji: category.emoji, tint: Palette.category(category.colorKey).tint, size: 34)
+            Text(category.name).nunito(14.5, .heavy).foregroundStyle(Palette.ink)
+            Spacer()
+            Text("used \(category.usageCount)×").nunito(11.5, .semibold).foregroundStyle(Palette.inkFaint)
+            Button(action: onDelete) {
+                Image(systemName: "xmark")
+                    .font(.system(size: 11, weight: .heavy))
+                    .foregroundStyle(Palette.inkFaint)
+                    .frame(width: 30, height: 30)
+                    .background(Palette.chip, in: Circle())
             }
             .buttonStyle(.pressable)
-            .opacity(offset < -8 ? 1 : 0)
-
-            HStack(spacing: 12) {
-                EmojiIcon(emoji: category.emoji, tint: Palette.category(category.colorKey).tint, size: 34)
-                Text(category.name).nunito(14.5, .heavy).foregroundStyle(Palette.ink)
-                Spacer()
-                Text("used \(category.usageCount)×").nunito(11.5, .semibold).foregroundStyle(Palette.inkFaint)
-            }
-            .padding(.vertical, 8)
-            .background(Palette.surface)
-            .offset(x: offset)
-            .gesture(
-                DragGesture(minimumDistance: 12)
-                    .onChanged { v in offset = max(min(v.translation.width, 0), revealed) }
-                    .onEnded { v in
-                        withAnimation(.springFast) { offset = v.translation.width < -40 ? revealed : 0 }
-                    }
-            )
         }
+        .padding(.vertical, 8)
     }
 }
 
