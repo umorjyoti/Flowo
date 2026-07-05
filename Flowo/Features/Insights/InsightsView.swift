@@ -27,10 +27,13 @@ struct InsightsView: View {
                 header.riseIn(0)
                 if hasData {
                     statsRow.riseIn(0.1)
-                    whereItWent.riseIn(0.2)
-                    insightCard.riseIn(0.3)
+                    SpendTrendCard(txns: txns).riseIn(0.2)
+                    whereItWent.riseIn(0.3)
+                    insightCard.riseIn(0.4)
                 } else {
-                    emptyState.riseIn(0.15)
+                    // trend spans all history, so show it even when this month is empty
+                    SpendTrendCard(txns: txns).riseIn(0.1)
+                    emptyState.riseIn(0.2)
                 }
             }
             .padding(.horizontal, 22)
@@ -213,13 +216,13 @@ struct InsightsView: View {
                     + Text("\(drop.pct)% less on \(drop.name)").font(Fonts.nunito(13, .heavy))
                     + Text(" than \(prevName). that's ")
                     + Text(Money.format(drop.amount)).font(Fonts.nunito(13, .heavy))
-                    + Text(" you kept 🌱"))
+                    + Text(" you kept"))
                     .nunito(13, .bold)
                     .foregroundStyle(Palette.lavenderText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         } else {
-            Text("first month — every log makes this smarter 🌱")
+            Text("first month — every log makes this smarter")
                 .nunito(13, .bold)
                 .foregroundStyle(Palette.lavenderText)
                 .fixedSize(horizontal: false, vertical: true)

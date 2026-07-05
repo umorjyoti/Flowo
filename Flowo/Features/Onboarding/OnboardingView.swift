@@ -221,14 +221,16 @@ struct OnboardingView: View {
 
             VStack(spacing: 12) {
                 SoftCard(radius: 22, padding: 16) {
-                    HStack {
+                    HStack(spacing: 8) {
                         Text("what's it for?").nunito(13.5, .heavy).foregroundStyle(Palette.ink)
-                        Spacer()
-                        TextField("", text: $loanName, prompt: Text("iPhone 16").foregroundColor(Palette.lavender))
+                        Spacer(minLength: 0)
+                        TextField("", text: $loanName, prompt: Text("iPhone 16").foregroundColor(Palette.inkFaint))
                             .multilineTextAlignment(.trailing)
                             .nunito(13.5, .heavy)
                             .foregroundStyle(Palette.lavender)
+                            .frame(maxWidth: 180)
                     }
+                    .contentShape(Rectangle())
                 }
                 HStack(spacing: 12) {
                     loanAmountCard(label: "LEFT TO PAY", text: $loanLeft)

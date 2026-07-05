@@ -149,25 +149,31 @@ struct AddSpendSheet: View {
     // MARK: category chips
 
     private var chips: some View {
-        FlowLayout(spacing: 9, lineSpacing: 9) {
-            ForEach(categories) { cat in
-                let c = Palette.category(cat.colorKey)
-                Button {
-                    Haptics.selection()
-                    selectedID = cat.id
-                } label: {
-                    PillChip(
-                        label: cat.name, emoji: cat.emoji,
-                        selected: cat.id == selectedID,
-                        tint: c.tint, selectedTint: c.tint,
-                        textColor: c.text, selectedTextColor: c.text,
-                        borderColor: c.border
-                    )
+        // Capped, scrollable so many categories never push the keypad off-screen.
+        ScrollView(.vertical, showsIndicators: false) {
+            FlowLayout(spacing: 9, lineSpacing: 9) {
+                ForEach(categories) { cat in
+                    let c = Palette.category(cat.colorKey)
+                    Button {
+                        Haptics.selection()
+                        selectedID = cat.id
+                    } label: {
+                        PillChip(
+                            label: cat.name, emoji: cat.emoji,
+                            selected: cat.id == selectedID,
+                            tint: c.tint, selectedTint: c.tint,
+                            textColor: c.text, selectedTextColor: c.text,
+                            borderColor: c.border
+                        )
+                    }
+                    .buttonStyle(.pressable)
                 }
-                .buttonStyle(.pressable)
             }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 2)
         }
-        .padding(.horizontal, 22)
+        .frame(maxHeight: categories.count > 6 ? 98 : nil)
+        .scrollBounceBehavior(.basedOnSize)
     }
 
     // MARK: note + date
